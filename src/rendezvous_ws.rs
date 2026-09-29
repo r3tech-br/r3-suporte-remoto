@@ -171,8 +171,15 @@ pub(crate) async fn create_websocket_with_peer_id(
     String,
     WebSocketStream<MaybeTlsStream<TcpStream>>,
 )> {
-	let hosts = host_list.split(';');
+    let hosts = host_list.split(';');
+
     for host in hosts {
+        let host = host.trim();
+
+        if host.is_empty() {
+            continue;
+        }
+
         let ret = create_websocket_(host, Some(my_peer_id.to_owned()), attempt).await;
         allow_err!(&ret);
 
@@ -193,31 +200,47 @@ pub(crate) async fn create_websocket_(
     String,
     WebSocketStream<MaybeTlsStream<TcpStream>>,
 )> {
-	let mut split = host.split("://").collect::<Vec<&str>>();
-    if split.len() < 1 {
-        bail!("Uri must contain both scheme and host");
-    } else if split.len() == 1 {
-        // Use ws by default
-        split.insert(0, "ws");
+    // Accept both:
+    //   example.com:80
+    //   ws://example.com:80
+    //   wss://example.com:443
+    //
+    // If no scheme is provided, preserve the existing behavior and use ws.
+    let (scheme, host) = match host.split_once("://") {
+        Some((scheme, host)) => (scheme, host),
+        None => ("ws", host),
+    };
+
+    if host.is_empty() {
+        bail!("Signal server host cannot be empty");
     }
 
-    let host = split[1];
+    if scheme != "ws" && scheme != "wss" {
+        bail!("Unsupported Signal server scheme: {}", scheme);
+    }
 
-    // Establish TCP connection - either directly or through proxy
+    // Establish TCP connection - either directly or through proxy.
     let socket = if let Some(conf) = Config::get_socks() {
         log::info!("Connecting to signal server via proxy: {}", host);
+
         hbb_common::proxy::connect_via_proxy(&conf, host, 10_000)
             .await
             .map_err(|e| anyhow!("Proxy connection failed: {}", e))?
     } else {
         log::info!("Resolving Signal server {}", host);
+
         let (addrs, from_cache) = resolve_host_cached(host).await?;
         let mut connected = connect_first(&addrs, attempt).await;
+
+        // If all cached addresses failed, invalidate the cache and
+        // resolve the hostname again before giving up.
         if connected.is_none() && from_cache {
             DNS_CACHE.lock().unwrap().remove(host);
+
             let (addrs, _) = resolve_host_cached(host).await?;
             connected = connect_first(&addrs, attempt).await;
         }
+
         match connected {
             Some(stream) => stream,
             None => bail!("Failed to connect to any resolved address for {}", host),
@@ -226,28 +249,60 @@ pub(crate) async fn create_websocket_(
 
     set_aggressive_keepalive(&socket);
 
+    let local_ip = socket.local_addr()?.ip();
 
-	let local_ip = socket.local_addr().unwrap().ip();
-    let mut peer_id = Config::get_id();
-    if let Some(my_peer_id) = my_peer_id {
-        peer_id = my_peer_id
-    }
-    let scheme = split[0];
-	let uri = format!("{}://{}/?user={}&key={}", scheme, host, peer_id, signal_key());
-    let allow_invalid_certs = !Config::get_option("custom-rendezvous-server").is_empty();
+    let peer_id = match my_peer_id {
+        Some(id) => id,
+        None => Config::get_id(),
+    };
+
+    let uri = format!(
+        "{}://{}/?user={}&key={}",
+        scheme,
+        host,
+        peer_id,
+        signal_key()
+    );
+
+    let allow_invalid_certs =
+        !Config::get_option("custom-rendezvous-server").is_empty();
+
+    /*
+     * Do not disable TLS SNI.
+     *
+     * WSS endpoints can be hosted behind virtual-hosted TLS
+     * infrastructure, reverse proxies, CDNs and load balancers where
+     * Server Name Indication is required during the TLS handshake.
+     *
+     * native-tls enables SNI by default. Explicitly disabling it can
+     * cause the TLS handshake to fail before the WebSocket handshake
+     * is reached.
+     */
     let tls_opts = Some(NativeTls(
         native_tls::TlsConnector::builder()
             .danger_accept_invalid_certs(allow_invalid_certs)
             .danger_accept_invalid_hostnames(allow_invalid_certs)
-			.use_sni(false)
+            .use_sni(true)
             .build()?,
     ));
-	log::info!("Connecting to signal server: {}://{}", scheme, host);
-    // Use the established TCP connection (direct or proxied) for the WebSocket handshake
-    let (websocket, _) = tokio_tungstenite::client_async_tls_with_config(
-        &uri, socket, None, tls_opts,
-    ).await?;
 
-    log::info!("Websocket connected succesfully");
-    return Ok((local_ip, format!("{}://{}", scheme, host), websocket));
+    log::info!("Connecting to signal server: {}://{}", scheme, host);
+
+    // Use the already established TCP connection (direct or proxied)
+    // for the WebSocket/TLS handshake.
+    let (websocket, _) = tokio_tungstenite::client_async_tls_with_config(
+        &uri,
+        socket,
+        None,
+        tls_opts,
+    )
+    .await?;
+
+    log::info!("Websocket connected successfully");
+
+    Ok((
+        local_ip,
+        format!("{}://{}", scheme, host),
+        websocket,
+    ))
 }
