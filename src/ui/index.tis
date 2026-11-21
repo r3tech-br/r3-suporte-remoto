@@ -4,7 +4,7 @@ if (is_osx) view.windowBlurbehind = #light;
 				
 // html min-width, min-height not working on mac, below works for all
 // Use raw pixels (not scaled) so high-DPI screens can still snap to small sizes
-view.windowMinSize = (340, 280);
+view.windowMinSize = (scaleIt(720), scaleIt(520));
 view.windowMaxSize = (scaleIt(3840), scaleIt(2400));
 
 function setQS() {
@@ -40,6 +40,8 @@ var settingsPanelOpen = false;
 var directBase = "";
 var passwordSettingsOpen = false;
 var dashboard_linked = handler.get_option("dashboard_user_id") != "";
+var mainNav = "home"; // home | devices
+var connectMode = "connect"; // connect | file-transfer | view-camera | terminal
 
 function shownDeviceName() {
     if (handler.get_option("hide-device-name") == "Y") return "";
@@ -557,36 +559,120 @@ class App: Reactor.Component
 		var show_ip = prefer_ip && local_ip != "";
 		var is_outgoing_only = handler.is_outgoing_only();
 		var settings_gear = <svg #settings-gear tabindex="0" title={translate('Settings')} viewBox="0 0 24 24"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 00-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1112 8.4a3.6 3.6 0 010 7.2z"/></svg>;
+        var showHome = mainNav != "devices";
+        var dashLinked = handler.get_option("dashboard_user_id") != "";
 
-        return
-            <div .app>
+        if (isquicksupport) {
+            return
+                <div .app .app-qs>
                     <MyIdMenu />
                     <div .top-bar>
                         <div .brand-name>HopToDesk</div>
-                        {!isquicksupport && !handler.is_installed() ? <button #install-btn title={translate('install_tip')}>{translate('Install')}</button> : ""}
+                        {is_osx && (!is_can_screen_recording || !handler.is_process_trusted(false)) ? <button .button #mac-enable-perms title={translate('Enable Permissions')}>{translate('Enable Permissions')}</button> : ""}
+                        <div style="width: *;" />
+                        <ConnectStatus @{this.connect_status} />
+                    </div>
+                    <div .main-content>
+                        <div .card-device style={is_outgoing_only ? "display:none" : ""}>
+                            <div .card-header>{translate('This Device')}<div style="width:*;" />{settings_gear}</div>
+                            <div .card-body>
+                                <div .id-section>
+                                    <div .id-label>{show_ip ? translate('Your IP') : translate('Your ID')}</div>
+                                    <div .id-row>
+                                        {show_ip ? <div #idbox .idbox tabindex="0" readonly behavior="edit">{local_ip}</div> : (key_confirmed ? <div #idbox .idbox tabindex="0" readonly behavior="edit">{formatId(get_id())}</div> : <div #idbox .idbox tabindex="0" readonly behavior="edit" style="color: #2D81D4;">{translate("Generating ...")}</div>)}
+                                        {(show_ip || key_confirmed) ? <div #copy-id .copy-pill tabindex="0"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>{translate('Copy')}</div> : ""}
+                                    </div>
+                                </div>
+                                <PasswordArea />
+                            </div>
+                        </div>
+                        <img .footer-featured .qs-featured src="" />
+                        <div #launch-update tabindex="0" style="display:none" .update_available .link url='https://www.hoptodesk.com/'>{translate('New Update Available')}</div>
+                        {system_error ? <SystemError /> : ""}
+                    </div>
+                    {settingsPanelOpen ? this.renderSettingsPanel() : ""}
+                    {passwordSettingsOpen ? this.renderPasswordSettings() : ""}
+                </div>;
+        }
+
+        return
+            <div .app .app-shell>
+                <MyIdMenu />
+                <div .sidebar>
+                    <div .sidebar-profile #sidebar-dashboard tabindex="0" title={translate('Dashboard')}>
+                        <div .sidebar-avatar>{dashLinked ? "✓" : "?"}</div>
+                        <div .sidebar-profile-text>{dashLinked ? translate('Dashboard') : translate('Login')}</div>
+                    </div>
+                    <div .sidebar-nav>
+                        <div .nav-item class={mainNav == "home" ? "active" : ""} #nav-home tabindex="0">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+                            <span>{translate('Home')}</span>
+                        </div>
+                        <div .nav-item class={mainNav == "devices" ? "active" : ""} #nav-devices tabindex="0">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 16v4"/></svg>
+                            <span>{translate('Devices')}</span>
+                        </div>
+                        <div .nav-item #nav-settings tabindex="0">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9c.3.6.9 1 1.6 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+                            <span>{translate('Settings')}</span>
+                        </div>
+                    </div>
+                    <div style="height:*;" />
+                    <div .sidebar-brand>
+                        <div .brand-mark>H</div>
+                        <div .brand-name>HopToDesk</div>
+                        <div .brand-ver>{versionLabel()}</div>
+                    </div>
+                </div>
+                <div .workspace>
+                    <div .workspace-header>
+                        <div .mode-toolbar>
+                            <div .mode-chip class={connectMode == "connect" ? "active" : ""} #mode-connect tabindex="0">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                                <span>{translate('Remote Control')}</span>
+                            </div>
+                            <div .mode-chip class={connectMode == "file-transfer" ? "active" : ""} #mode-file tabindex="0">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15l3-3 3 3"/></svg>
+                                <span>{translate('Transfer File')}</span>
+                            </div>
+                            <div .mode-chip class={connectMode == "view-camera" ? "active" : ""} #mode-camera tabindex="0">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                                <span>{translate('View Camera')}</span>
+                            </div>
+                            <div .mode-chip class={connectMode == "terminal" ? "active" : ""} #mode-terminal tabindex="0">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3"/><path d="M13 15h4"/></svg>
+                                <span>{translate('Remote Terminal')}</span>
+                            </div>
+                        </div>
+                        <div style="width:*;" />
+                        {!handler.is_installed() ? <button #install-btn title={translate('install_tip')}>{translate('Install')}</button> : ""}
                         {is_osx && (!is_can_screen_recording || !handler.is_process_trusted(false)) ? <button .button #mac-enable-perms title={translate('Enable Permissions')}>{translate('Enable Permissions')}</button> : ""}
                         {is_osx && !service_stopped && is_can_screen_recording && handler.is_process_trusted(false) && handler.is_installed() && !handler.is_installed_daemon(false) ? <button #mac-install-daemon title={translate('install_daemon_tip')}>{translate('Install')}</button> : ""}
-                        <div style="width: *;" />
-                        {(handler.get_option("dashboard_user_id") != "" && !handler.is_help_desk_hidden()) ?
+                        {(dashLinked && !handler.is_help_desk_hidden()) ?
                             <svg #ticket-icon tabindex="0" title={translate("Open support tickets")} viewBox="0 0 24 24"><path fill="currentColor" d="M22 10V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v4c1.1 0 2 .9 2 2s-.9 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2s.9-2 2-2z"/></svg>
                             : ""
                         }
                         <ConnectStatus @{this.connect_status} />
+                        {settings_gear}
                     </div>
                     <div .main-content>
-                        <div .cards-row>
-                            <div .card-device style={is_outgoing_only ? "display:none" : ""}>
-                                <div .card-header>{translate('This Device')}<div style="width:*;" />{is_outgoing_only ? "" : settings_gear}</div>
-                                <div .card-body>
-                                    <div .id-section>
-                                        <div .id-label .clickable #id-mode-toggle tabindex="0" title={show_ip ? translate('Switch to ID') : (prefer_ip ? translate('No local IP available - showing ID') : translate('Switch to local IP'))}>
-                                            <span>{show_ip ? translate('Your IP') : translate('Your ID')}</span>
+                        {showHome ?
+                        <div .home-panels>
+                            <div .panel-local style={is_outgoing_only ? "display:none" : ""}>
+                                <div .panel-title-row>
+                                    <div .panel-title>{translate('Allow control of this device')}</div>
+                                    <div style="width:*;" />
+                                </div>
+                                <div .local-box>
+                                    <div .local-row>
+                                        <div .local-label .clickable #id-mode-toggle tabindex="0" title={show_ip ? translate('Switch to ID') : (prefer_ip ? translate('No local IP available - showing ID') : translate('Switch to local IP'))}>
+                                            <span>{show_ip ? translate('Your IP') : translate('Device Code')}</span>
                                             <svg .swap-glyph viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/></svg>
                                         </div>
                                         <div .id-row>
                                             {show_ip ? <div #idbox .idbox tabindex="0" readonly behavior="edit" title={translate('Your local IP address - share this for direct LAN connections')}>{local_ip}</div> : (key_confirmed ? <div #idbox .idbox tabindex="0" readonly behavior="edit" title={translate('Your unique device ID - share this with others so they can connect to you')}>{formatId(get_id())}</div> : <div #idbox .idbox tabindex="0" readonly behavior="edit" style="color: #2D81D4;">{translate("Generating ...")}</div>)}
                                             {(show_ip || key_confirmed) ? <div #copy-id .copy-pill tabindex="0" title={show_ip ? translate('Copy your local IP to clipboard') : translate('Copy your device ID to clipboard so others can connect to you')}><svg viewBox="0 0 24 24"><path fill="currentColor" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>{translate('Copy')}</div> : ""}
-                                            {key_confirmed && !isquicksupport && !show_ip ? <div #invite-pill .invite-pill tabindex="0" title={translate('Send a connection invitation to another device by entering its ID')}><svg viewBox="0 0 24 24"><path fill="currentColor" d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>{translate('Invite')}</div> : ""}
+                                            {key_confirmed && !show_ip ? <div #invite-pill .invite-pill tabindex="0" title={translate('Send a connection invitation to another device by entering its ID')}><svg viewBox="0 0 24 24"><path fill="currentColor" d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>{translate('Invite')}</div> : ""}
                                         </div>
                                         {!show_ip && can_rename_device && handler.get_option("device-name-company") ? <div .device-name>{translate('Company name') + ": " + handler.get_option("device-name-company")}</div> : ""}
                                         {!show_ip && can_rename_device ? <div .name-row>
@@ -595,33 +681,39 @@ class App: Reactor.Component
                                         </div> : ""}
                                         {!show_ip && can_rename_device && dashboard_device_name && dashboard_device_name != typedDeviceName() ? <div .device-name>{translate('Device Name') + ": " + dashboard_device_name}</div> : ""}
                                     </div>
-                                    <PasswordArea />
+                                    <div .local-row>
+                                        <PasswordArea />
+                                    </div>
                                 </div>
                             </div>
-                            <div .card-remote style={isquicksupport ? "display:none" : ""}>
-                                <div .card-header>{translate('Remote Control')}{is_outgoing_only ? <div style="width:*;" /> : ""}{is_outgoing_only ? settings_gear : ""}</div>
-                                <div .card-body>
-                                    <div .id-label>{translate('Partner ID')}</div>
-                                    <ID @{this.remote_id} />
-                                    <div .connect-buttons>
+                            <div .panel-remote>
+                                <div .panel-title>{translate('Control remote device')}</div>
+                                <div .remote-box>
+                                    <div .remote-input-row>
+                                        <ID @{this.remote_id} />
                                         <button .button #connect title={translate('Start a remote desktop session with the partner device')}>{translate('Connect')}</button>
-                                        <button .button .outline #file-transfer title={translate('Open a file transfer session to send or receive files')}>{translate('Transfer File')}</button>
                                         <button .button .outline #connect-more title={translate('Menu')}>&#x2022;&#x2022;&#x2022;</button>
+                                    </div>
+                                    <div .mode-radios>
+                                        <label .mode-radio class={connectMode == "connect" ? "checked" : ""} #radio-connect tabindex="0"><span .dot />{translate('Remote Control')}</label>
+                                        <label .mode-radio class={connectMode == "file-transfer" ? "checked" : ""} #radio-file tabindex="0"><span .dot />{translate('Transfer File')}</label>
+                                        <label .mode-radio class={connectMode == "view-camera" ? "checked" : ""} #radio-camera tabindex="0"><span .dot />{translate('View Camera')}</label>
+                                        <label .mode-radio class={connectMode == "terminal" ? "checked" : ""} #radio-terminal tabindex="0"><span .dot />{translate('Remote Terminal')}</label>
                                     </div>
                                     <menu.context #connect-more-menu>
                                         <li #more-viewcamera>{translate('View Camera')}</li>
                                         <li #more-terminal>{translate('Remote Terminal')}</li>
                                         <li #more-tunnel>{translate('TCP Tunneling')}</li>
+                                        <li #more-file>{translate('Transfer File')}</li>
                                     </menu>
+                                    <button .button .outline #file-transfer style="display:none;">{translate('Transfer File')}</button>
                                 </div>
                             </div>
                         </div>
-                        {isquicksupport ? <img .footer-featured .qs-featured src="" /> : ""}
-                        <div .sessions-area id="right-pane" style={isquicksupport ? "display:none" : ""}>
+                        : ""}
+                        <div .sessions-area id="right-pane" class={showHome ? "" : "sessions-expanded"}>
 							<MultipleSessions @{this.multipleSessions} />
-							<center><img .footer-featured src="" /></center>
                         </div>
-                                                    
                         <div #launch-update tabindex="0" style="display:none" .update_available .link url='https://www.hoptodesk.com/'>{translate('New Update Available')}</div>
                         {!is_osx && !is_can_screen_recording ? <CanScreenRecording /> : ""}
                         {!is_osx && is_can_screen_recording && !handler.is_process_trusted(false) ? <TrustMe /> : ""}
@@ -630,11 +722,7 @@ class App: Reactor.Component
                         {system_error ? <SystemError /> : ""}
                         {is_linux && !system_error ? <EmptyMe /> : ""}
                     </div>
-                    {!settingsPanelOpen ? <div .page-footer>
-                        <span>{handler.get_app_name() + " " + versionLabel()}</span>
-                        <div style="width:*;" />
-                        {!handler.is_custom_build() ? <span #open-dashboard .link tabindex="0">{translate('Dashboard')}</span> : ""}
-                    </div> : ""}
+                </div>
                 {settingsPanelOpen ? this.renderSettingsPanel() : ""}
                 {passwordSettingsOpen ? this.renderPasswordSettings() : ""}
             </div>;
@@ -970,7 +1058,51 @@ class App: Reactor.Component
 
 
 	event click $(button#connect) {
-        this.newRemote("connect");
+        this.newRemote(connectMode || "connect");
+    }
+
+    function setConnectMode(mode) {
+        connectMode = mode || "connect";
+        app.update();
+    }
+
+    event click $(#nav-home) {
+        mainNav = "home";
+        app.update();
+    }
+    event click $(#nav-devices) {
+        mainNav = "devices";
+        app.update();
+    }
+    event click $(#nav-settings) {
+        showSettings();
+    }
+    event click $(#sidebar-dashboard) {
+        handler.open_url(handler.get_dashboard_url());
+    }
+    event click $(#mode-connect) {
+        this.setConnectMode("connect");
+    }
+    event click $(#radio-connect) {
+        this.setConnectMode("connect");
+    }
+    event click $(#mode-file) {
+        this.setConnectMode("file-transfer");
+    }
+    event click $(#radio-file) {
+        this.setConnectMode("file-transfer");
+    }
+    event click $(#mode-camera) {
+        this.setConnectMode("view-camera");
+    }
+    event click $(#radio-camera) {
+        this.setConnectMode("view-camera");
+    }
+    event click $(#mode-terminal) {
+        this.setConnectMode("terminal");
+    }
+    event click $(#radio-terminal) {
+        this.setConnectMode("terminal");
     }
 
     event click $(button#install-btn) {
@@ -1077,6 +1209,7 @@ class App: Reactor.Component
         if (me.id == "more-viewcamera") this.newRemote("view-camera");
         else if (me.id == "more-terminal") this.newRemote("terminal");
         else if (me.id == "more-tunnel") this.newRemote("port-forward");
+        else if (me.id == "more-file") this.newRemote("file-transfer");
     }
 
     function newRemote(type) {
@@ -1493,7 +1626,7 @@ function self.ready() {
             view.move(r[0], r[1], r[2], r[3]);
         }
     } else {
-		centerize(scaleIt(800), scaleIt(655));
+		centerize(scaleIt(920), scaleIt(700));
     }
 
 	if (isquicksupport) {

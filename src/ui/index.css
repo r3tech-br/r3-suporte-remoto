@@ -15,12 +15,183 @@ body {
     }
 }
 
-/* === NEW SINGLE-PANE LAYOUT === */
+/* === TODESK-LIKE SHELL LAYOUT === */
 
 .app {
     flow: vertical;
     size: *;
-    background: #F0F4F8;
+    background: #F5F7FB;
+}
+
+.app-shell {
+    flow: horizontal;
+    size: *;
+    background: #F5F7FB;
+}
+
+.sidebar {
+    width: 156px;
+    height: *;
+    flow: vertical;
+    background: #FFFFFF;
+    border-right: 1px solid #E8EDF5;
+    padding: 18px 12px 14px 12px;
+    border-spacing: 10px;
+}
+
+.sidebar-profile {
+    flow: horizontal;
+    vertical-align: middle;
+    border-spacing: 8px;
+    padding: 8px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.sidebar-profile:hover {
+    background: #F3F6FB;
+}
+
+.sidebar-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #E8F1FF;
+    color: #2C8CFF;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 0.85em;
+    font-weight: 700;
+}
+
+.sidebar-profile-text {
+    font-size: 0.85em;
+    color: #334155;
+    font-weight: 600;
+}
+
+.sidebar-nav {
+    flow: vertical;
+    border-spacing: 4px;
+    margin-top: 8px;
+}
+
+.nav-item {
+    flow: horizontal;
+    vertical-align: middle;
+    border-spacing: 8px;
+    padding: 10px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    color: #64748B;
+    font-size: 0.85em;
+    font-weight: 600;
+}
+
+.nav-item svg {
+    width: 18px;
+    height: 18px;
+    color: #94A3B8;
+}
+
+.nav-item:hover {
+    background: #F3F6FB;
+    color: #1E3A5F;
+}
+
+.nav-item.active {
+    background: #EEF4FF;
+    color: #2C8CFF;
+}
+
+.nav-item.active svg {
+    color: #2C8CFF;
+}
+
+.sidebar-brand {
+    flow: vertical;
+    horizontal-align: center;
+    border-spacing: 4px;
+    padding: 8px 4px;
+}
+
+.brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #2C8CFF;
+    color: white;
+    text-align: center;
+    vertical-align: middle;
+    font-weight: 800;
+    font-size: 1.1em;
+}
+
+.sidebar-brand .brand-name {
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #1E3A5F;
+}
+
+.brand-ver {
+    font-size: 0.7em;
+    color: #94A3B8;
+}
+
+.workspace {
+    width: *;
+    height: *;
+    flow: vertical;
+    background: #F5F7FB;
+}
+
+.workspace-header {
+    flow: horizontal;
+    width: *;
+    padding: 10px 16px;
+    vertical-align: middle;
+    border-spacing: 10px;
+    background: white;
+    border-bottom: 1px solid #E8EDF5;
+}
+
+.mode-toolbar {
+    flow: horizontal;
+    border-spacing: 8px;
+    vertical-align: middle;
+}
+
+.mode-chip {
+    flow: horizontal;
+    vertical-align: middle;
+    border-spacing: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #F3F6FB;
+    color: #475569;
+    font-size: 0.8em;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+
+.mode-chip svg {
+    width: 16px;
+    height: 16px;
+}
+
+.mode-chip:hover {
+    background: #E8F1FF;
+    color: #2C8CFF;
+}
+
+.mode-chip.active {
+    background: #2C8CFF;
+    color: white;
+}
+
+.mode-chip.active svg {
+    color: white;
 }
 
 .top-bar {
@@ -40,7 +211,10 @@ body {
     letter-spacing: 0.5px;
 }
 
-.top-bar button {
+.top-bar button,
+.workspace-header button#install-btn,
+.workspace-header button#mac-install-daemon,
+.workspace-header button#mac-enable-perms {
     height: auto;
 }
 
@@ -70,8 +244,149 @@ svg#settings-gear:hover, svg#settings-gear:focus {
     height: *;
     flow: vertical;
     overflow: scroll-indicator;
-    padding: 12px 16px 28px 16px;
+    padding: 14px 18px 18px 18px;
+    border-spacing: 12px;
+}
+
+.home-panels {
+    flow: vertical;
+    width: *;
+    border-spacing: 12px;
+}
+
+.panel-title-row {
+    flow: horizontal;
+    vertical-align: middle;
+    margin-bottom: 8px;
+}
+
+.panel-title {
+    font-size: 0.95em;
+    font-weight: 700;
+    color: #1E293B;
+}
+
+.local-box, .remote-box {
+    background: white;
+    border-radius: 12px;
+    padding: 16px 18px;
+    border: 1px solid #E8EDF5;
+    flow: vertical;
+    border-spacing: 12px;
+}
+
+.local-box {
+    flow: horizontal;
+    border-spacing: 0;
+    padding: 18px 20px;
+}
+
+.local-row {
+    flow: vertical;
+    border-spacing: 6px;
+    width: *;
+    padding: 0 18px 0 0;
+}
+
+.local-row:last-child {
+    padding: 0 0 0 18px;
+    border-left: 1px solid #EEF2F7;
+}
+
+.local-label {
+    flow: horizontal;
+    vertical-align: middle;
+    border-spacing: 6px;
+    font-size: 0.78em;
+    color: #94A3B8;
+    font-weight: 600;
+}
+
+.local-label.clickable {
+    cursor: pointer;
+    width: max-intrinsic;
+}
+
+.local-label.clickable:hover,
+.local-label.clickable:focus {
+    color: #2C8CFF;
+}
+
+.local-label .swap-glyph {
+    width: 14px;
+    height: 14px;
+    color: #94A3B8;
+    vertical-align: middle;
+}
+
+.local-label.clickable:hover .swap-glyph,
+.local-label.clickable:focus .swap-glyph {
+    color: #2C8CFF;
+}
+
+.remote-input-row {
+    flow: horizontal;
+    vertical-align: middle;
     border-spacing: 10px;
+}
+
+.remote-input-row input#remote_id {
+    width: *;
+    height: 40px;
+    font-size: 1em;
+    padding: 0 12px;
+    border: 1px solid #D7DEEA;
+    border-radius: 10px;
+    background: #F8FAFC;
+}
+
+.remote-input-row button#connect {
+    min-width: 96px;
+    height: 40px;
+    background: #2C8CFF;
+    border-color: #2C8CFF;
+    border-radius: 10px;
+}
+
+.remote-input-row button#connect-more {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    font-size: 1.3em;
+    font-weight: bold;
+}
+
+.mode-radios {
+    flow: horizontal-wrap;
+    border-spacing: 14px;
+    margin-top: 2px;
+}
+
+.mode-radio {
+    flow: horizontal;
+    vertical-align: middle;
+    border-spacing: 6px;
+    font-size: 0.82em;
+    color: #64748B;
+    cursor: pointer;
+}
+
+.mode-radio .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid #CBD5E1;
+    background: white;
+}
+
+.mode-radio.checked {
+    color: #2C8CFF;
+    font-weight: 700;
+}
+
+.mode-radio.checked .dot {
+    border-color: #2C8CFF;
+    background: radial-gradient(circle at center, #2C8CFF 0 45%, white 50%);
 }
 
 .cards-row {
@@ -260,8 +575,10 @@ svg#settings-gear:hover, svg#settings-gear:focus {
 .idbox {
     font-family: 'opensans-semb', Helvetica, Verdana;
     color: #1E3A5F;
-    font-size: 1.5em;
-    height: 1.3em;
+    font-size: 1.85em;
+    height: 1.35em;
+    font-weight: 700;
+    letter-spacing: 0.5px;
     user-select: all;
     white-space: nowrap;
     padding: 0;
@@ -318,8 +635,9 @@ svg#settings-gear:hover, svg#settings-gear:focus {
 .passwordbox {
     font-family: 'opensans-semb', Helvetica, Verdana;
     color: #1E3A5F;
-    font-size: 1.5em;
-    height: 1.3em;
+    font-size: 1.85em;
+    height: 1.35em;
+    font-weight: 700;
     user-select: all;
     white-space: nowrap;
     padding: 0;
@@ -699,9 +1017,14 @@ menu#remote-context li.check-option.selected span {
     width: *;
     height: *;
     flow: vertical;
-    background: #ECF4FF;
+    background: white;
     border-radius: 12px;
-    padding: 10px;
+    padding: 10px 12px;
+    border: 1px solid #E8EDF5;
+}
+
+.sessions-area.sessions-expanded {
+    min-height: 420px;
 }
 
 .sessions-area > center {
@@ -1012,6 +1335,97 @@ button#invite-user:hover {
 /* === DARK THEME === */
 html.darktheme .app {
     background: #0F172A;
+}
+
+html.darktheme .app-shell,
+html.darktheme .workspace {
+    background: #0F172A;
+}
+
+html.darktheme .sidebar {
+    background: #111827;
+    border-right-color: #1F2937;
+}
+
+html.darktheme .sidebar-profile:hover,
+html.darktheme .nav-item:hover {
+    background: #1F2937;
+}
+
+html.darktheme .sidebar-profile-text,
+html.darktheme .sidebar-brand .brand-name {
+    color: #E2E8F0;
+}
+
+html.darktheme .nav-item {
+    color: #94A3B8;
+}
+
+html.darktheme .nav-item.active {
+    background: #1E3A5F;
+    color: #60A5FA;
+}
+
+html.darktheme .nav-item.active svg {
+    color: #60A5FA;
+}
+
+html.darktheme .workspace-header {
+    background: #111827;
+    border-bottom-color: #1F2937;
+}
+
+html.darktheme .mode-chip {
+    background: #1F2937;
+    color: #CBD5E1;
+}
+
+html.darktheme .mode-chip.active {
+    background: #2C8CFF;
+    color: white;
+}
+
+html.darktheme .local-box,
+html.darktheme .remote-box,
+html.darktheme .sessions-area {
+    background: #111827;
+    border-color: #1F2937;
+}
+
+html.darktheme .local-row:last-child {
+    border-left-color: #1F2937;
+}
+
+html.darktheme .local-label {
+    color: #94A3B8;
+}
+
+html.darktheme .local-label.clickable:hover,
+html.darktheme .local-label.clickable:focus {
+    color: #60A5FA;
+}
+
+html.darktheme .local-label.clickable:hover .swap-glyph,
+html.darktheme .local-label.clickable:focus .swap-glyph {
+    color: #60A5FA;
+}
+
+html.darktheme .panel-title {
+    color: #E2E8F0;
+}
+
+html.darktheme .remote-input-row input#remote_id {
+    background: #0F172A;
+    border-color: #334155;
+    color: #E2E8F0;
+}
+
+html.darktheme .mode-radio {
+    color: #94A3B8;
+}
+
+html.darktheme .mode-radio.checked {
+    color: #60A5FA;
 }
 
 html.darktheme .top-bar {
