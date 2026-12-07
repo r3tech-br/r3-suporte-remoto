@@ -52,7 +52,7 @@ jobs:
           if (-not $privacyDll) { throw 'Required upstream asset not found: WindowInjection.dll' }
           $privacyDllHash = (Get-FileHash $privacyDll.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           Write-Host "Privacy DLL SHA256: $privacyDllHash"
-          if ($privacyDllHash -ne '3163008b75b95adb05bea61e095026beb94ef17ae8ec4e2608bc1eb64c55f83d') { throw 'Privacy DLL does not match the hash pinned by libs/privacyhelper' }
+          if ($privacyDllHash -ne '7ee26689316c665546d9df33097be53872eae03e718c3e5d6ad6e64c3c5fcbd2') { throw 'Privacy DLL does not match the hash pinned by libs/privacyhelper' }
           Copy-Item $privacyDll.FullName 'PrivacyMode.dll' -Force
 
           $driverZip = Join-Path $assetRoot 'RustDeskIddDriver_x64.zip'

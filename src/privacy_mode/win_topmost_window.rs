@@ -36,7 +36,7 @@ use crate::ui::get_dllpm_bytes;
 
 pub(super) const PRIVACY_MODE_IMPL: &str = "privacy_mode_impl_mag";
 pub const ORIGIN_PROCESS_EXE: &'static str = "C:\\Windows\\System32\\RuntimeBroker.exe";
-pub(super) const PRIVACY_WINDOW_NAME: &'static str = "HopToDeskPrivacyWindow";
+pub(super) const PRIVACY_WINDOW_NAME: &'static str = "RustDeskPrivacyWindow";
 
 struct WindowHandlers {
     hthread: u64,
