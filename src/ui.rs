@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 16169)
-Total output lines: 2063
-
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
 use crate::clipboard::set_local_text_clipboard;
 
@@ -562,7 +559,911 @@ impl UI {
         show_run_without_install()
     }
     fn get_option(&self, key: String) -> String {
-        get_optio…6169 tokens truncated…ation(&self, ticket_id: String) -> String {
+        get_option(key)
+    }
+
+    fn get_local_option(&self, key: String) -> String {
+        get_local_option(key)
+    }
+
+    fn set_local_option(&self, key: String, value: String) {
+        set_local_option(key, value);
+    }
+
+    fn peer_has_password(&self, id: String) -> bool {
+        peer_has_password(id)
+    }
+
+    fn forget_password(&self, id: String) {
+        forget_password(id)
+    }
+
+    fn get_peer_option(&self, id: String, name: String) -> String {
+        get_peer_option(id, name)
+    }
+
+    fn set_peer_option(&self, id: String, name: String, value: String) {
+        set_peer_option(id, name, value)
+    }
+    fn get_options(&self) -> Value {
+        let hashmap: HashMap<String, String> =
+            serde_json::from_str(&get_options()).unwrap_or_default();
+
+        let mut m = Value::map();
+        for (k, v) in hashmap {
+            m.set_item(k, v);
+        }
+        m
+    }
+
+    fn test_if_valid_server(&self, host: String) -> String {
+        test_if_valid_server(host)
+    }
+
+    fn get_sound_inputs(&self) -> Value {
+        Value::from_iter(get_sound_inputs())
+    }
+
+    fn get_microphone_access(&self) -> String {
+        #[cfg(target_os = "macos")]
+        return crate::platform::macos::microphone_access().to_owned();
+        #[cfg(not(target_os = "macos"))]
+        return "allowed".to_owned();
+    }
+
+    fn request_microphone_access(&self) {
+        #[cfg(target_os = "macos")]
+        crate::platform::macos::request_microphone_access();
+    }
+
+    fn get_mac_permissions(&self) -> String {
+        #[cfg(target_os = "macos")]
+        {
+            use crate::platform::macos::*;
+            return serde_json::json!({
+                "screen": is_can_screen_recording(false),
+                "accessibility": is_process_trusted(false),
+                "input": is_can_input_monitoring(false),
+                "disk": is_full_disk_access(),
+                "microphone": microphone_access(),
+            })
+            .to_string();
+        }
+        #[cfg(not(target_os = "macos"))]
+        return "{}".to_owned();
+    }
+
+    fn request_mac_permission(&self, name: String) {
+        #[cfg(target_os = "macos")]
+        {
+            use crate::platform::macos::*;
+            match name.as_str() {
+                "screen" => {
+                    is_can_screen_recording(true);
+                    open_privacy_pane("Privacy_ScreenCapture");
+                }
+                "accessibility" => {
+                    is_process_trusted(true);
+                    open_privacy_pane("Privacy_Accessibility");
+                }
+                "input" => {
+                    is_can_input_monitoring(true);
+                }
+                "disk" => open_privacy_pane("Privacy_AllFiles"),
+                "microphone" if microphone_access() == "denied" => open_privacy_pane("Privacy_Microphone"),
+                "microphone" => request_microphone_access(),
+                _ => {}
+            }
+        }
+        #[cfg(not(target_os = "macos"))]
+        let _ = name;
+    }
+
+    fn set_options(&self, v: Value) {
+        if refused_while_locked() {
+            return;
+        }
+        let mut m = HashMap::new();
+        for (k, v) in v.items() {
+            if let Some(k) = k.as_string() {
+                if let Some(v) = v.as_string() {
+                    if !v.is_empty() {
+                        m.insert(k, v);
+                    }
+                }
+            }
+        }
+        set_options(m);
+    }
+
+    fn set_option(&self, key: String, value: String) {
+        if refused_while_locked() {
+            return;
+        }
+        set_option(key, value);
+    }
+
+    fn get_config_option(&self, key: String) -> String {
+        Config::get_option(&key)
+    }
+
+    fn set_config_option(&self, key: String, value: String) {
+        Config::set_option(key, value);
+    }
+
+    fn update_notice(&self, at_open: bool) -> String {
+        update_check::notice_version(at_open)
+    }
+
+    fn check_for_update_now(&self) -> String {
+        update_check::check_now().to_owned()
+    }
+
+    fn update_latest_version(&self) -> String {
+        update_check::latest_known()
+    }
+
+	fn running_qs(&self) -> bool {
+		env::args().any(|arg| arg == "--qs") ||
+		env::current_exe().ok()
+			.and_then(|p| p.file_name().map(|n| n.to_string_lossy().contains("-qs")))
+			.unwrap_or(false)
+	}
+
+	fn is_incoming_only(&self) -> bool {
+		hbb_common::config::is_incoming_only()
+	}
+
+	fn is_outgoing_only(&self) -> bool {
+		hbb_common::config::is_outgoing_only()
+	}
+
+	fn site_switch_state(&self) -> String {
+		if !crate::site_switch::offered() {
+			return String::new();
+		}
+		let off = crate::site_switch::quick_status().unwrap_or_else(|_| crate::site_switch::is_off());
+		if off { "off" } else { "on" }.to_owned()
+	}
+
+	fn set_site_switch(&self, off: bool) {
+		if refused_while_locked() {
+		    return;
+		}
+		if let Err(code) = crate::site_switch::request(Some(off)) {
+			log::error!("Site switch from the main window failed with code {}", code);
+		}
+	}
+
+	fn is_option_fixed(&self, key: String) -> bool {
+		use hbb_common::config::{OVERWRITE_DISPLAY_SETTINGS, OVERWRITE_LOCAL_SETTINGS, OVERWRITE_SETTINGS};
+		OVERWRITE_SETTINGS.read().unwrap().contains_key(&key)
+			|| OVERWRITE_LOCAL_SETTINGS.read().unwrap().contains_key(&key)
+			|| OVERWRITE_DISPLAY_SETTINGS.read().unwrap().contains_key(&key)
+			|| crate::dashboard::is_option_forced(&key)
+	}
+
+	fn confirm_session_close(&self) -> bool {
+		confirm_session_close()
+	}
+
+	fn set_confirm_session_close(&self, on: bool) {
+		set_confirm_session_close(on);
+	}
+
+	fn is_close_protected(&self) -> bool {
+		hbb_common::config::is_close_protected()
+	}
+
+	fn verify_uninstall_code(&self, code: String) -> bool {
+		let ok = crate::dashboard::verify_uninstall_code(&code);
+		if !ok && !code.trim().is_empty() {
+			crate::dashboard::queue_tamper_attempt("uninstall");
+		}
+		ok
+	}
+
+	fn perform_uninstall(&self) -> bool {
+		#[cfg(windows)]
+		{
+			match crate::platform::uninstall_me(true) {
+				Ok(_) => return true,
+				Err(err) => {
+					log::error!("Failed to uninstall: {}", err);
+					return false;
+				}
+			}
+		}
+		#[allow(unreachable_code)]
+		false
+	}
+
+	fn is_prompt_device_name(&self) -> bool {
+		hbb_common::config::is_prompt_device_name()
+	}
+
+	fn custom_build_id(&self) -> String {
+		hbb_common::config::custom_build_id()
+	}
+
+	fn is_custom_build(&self) -> bool {
+		!hbb_common::config::custom_build_id().is_empty()
+	}
+
+	fn is_help_desk_hidden(&self) -> bool {
+		hbb_common::config::is_help_desk_hidden()
+	}
+
+	fn get_hostname(&self) -> String {
+		crate::common::hostname()
+	}
+
+	fn get_dashboard_url(&self) -> String {
+		crate::dashboard::web_base_url()
+	}
+
+	
+	fn copy_text(&self, text: String) -> bool {
+		copy_text(&text)
+	}
+
+    fn set_version_sync(&self) -> bool {
+        set_version_sync()
+    }
+
+    fn install_path(&mut self) -> String {
+        install_path()
+    }
+
+    fn install_options(&self) -> String {
+        install_options()
+    }
+    
+    fn get_socks(&self) -> Value {
+        Value::from_iter(get_socks())
+    }
+
+    fn direct_connections_blocker(&self) -> String {
+        let has_proxy = get_socks().first().map_or(false, |proxy| !proxy.is_empty());
+        crate::direct_probe::blocker(has_proxy, false).to_owned()
+    }
+
+    fn set_socks(&self, proxy: String, username: String, password: String, proxy_type: String) {
+        if refused_while_locked() {
+            return;
+        }
+        set_socks(proxy, username, password, proxy_type)
+    }
+
+    fn is_installed(&self) -> bool {
+        is_installed()
+    }
+
+    fn is_start_on_boot(&self) -> bool {
+        #[cfg(target_os = "linux")]
+        return crate::platform::is_start_on_boot();
+        #[cfg(not(target_os = "linux"))]
+        return true;
+    }
+
+    fn set_start_on_boot(&self, _on: bool) {
+        if refused_while_locked() {
+            return;
+        }
+        #[cfg(target_os = "linux")]
+        crate::platform::set_start_on_boot(_on);
+    }
+
+    fn is_drm_capture_supported(&self) -> bool {
+        #[cfg(all(target_os = "linux", feature = "drm"))]
+        {
+            !crate::platform::is_x11()
+        }
+        #[cfg(all(target_os = "linux", not(feature = "drm")))]
+        {
+            use std::sync::atomic::{AtomicBool, Ordering};
+            static OFFERED: AtomicBool = AtomicBool::new(false);
+            if crate::platform::is_x11() {
+                return false;
+            }
+            if !OFFERED.load(Ordering::Relaxed)
+                && scrap::wayland::screencopy::compositor_offers_screencopy()
+            {
+                OFFERED.store(true, Ordering::Relaxed);
+            }
+            OFFERED.load(Ordering::Relaxed)
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            false
+        }
+    }
+
+    fn unattended_wayland_tip(&self) -> String {
+        if cfg!(feature = "drm") {
+            "drm_unattended_tip".to_owned()
+        } else {
+            "wlr_unattended_tip".to_owned()
+        }
+    }
+
+    fn is_remote_printing_available(&self) -> bool {
+        #[cfg(target_os = "windows")]
+        {
+            crate::platform::is_remote_printing_available()
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            true
+        }
+    }
+
+    fn is_root(&self) -> bool {
+        is_root()
+    }
+
+    fn is_release(&self) -> bool {
+        #[cfg(not(debug_assertions))]
+        return true;
+        #[cfg(debug_assertions)]
+        return false;
+    }
+
+    fn is_share_rdp(&self) -> bool {
+        is_share_rdp()
+    }
+
+    fn set_share_rdp(&self, _enable: bool) {
+        if refused_while_locked() {
+            return;
+        }
+        set_share_rdp(_enable);
+    }
+
+    fn offers_multi_session(&self) -> bool {
+        offers_multi_session()
+    }
+
+    fn is_multi_session(&self) -> bool {
+        is_multi_session()
+    }
+
+    fn server_settings_locked(&self) -> bool {
+        server_settings_locked()
+    }
+
+    fn take_server_setting_refused(&self) -> bool {
+        SERVER_SETTING_REFUSED.swap(false, std::sync::atomic::Ordering::Relaxed)
+    }
+
+    fn set_multi_session(&self, enable: bool) {
+        set_multi_session(enable);
+    }
+
+    fn is_installed_lower_version(&self) -> bool {
+        is_installed_lower_version()
+    }
+
+    fn closing(&mut self, x: i32, y: i32, w: i32, h: i32) {
+        crate::server::input_service::fix_key_down_timeout_at_exit();
+        closing(x, y, w, h);
+    }
+	
+    fn get_size(&mut self) -> Value {
+        let s = LocalConfig::get_size();
+        let mut v = Vec::new();
+        v.push(s.0);
+        v.push(s.1);
+        v.push(s.2);
+        v.push(s.3);
+        Value::from_iter(v)
+    }
+
+    fn get_mouse_time(&self) -> f64 {
+        get_mouse_time()
+    }
+
+    fn check_mouse_time(&self) {
+        check_mouse_time()
+    }
+
+    fn get_click_time(&self) -> f64 {
+        get_click_time()
+    }
+
+    fn check_click_time(&self) {
+        check_click_time()
+    }
+
+    fn get_connect_status(&mut self) -> Value {
+        let mut v = Value::array(0);
+        let x = get_connect_status();
+        v.push(x.status_num);
+        v.push(x.key_confirmed);
+        v.push(x.id);
+        v
+    }
+
+    #[inline]
+    fn get_peer_value(id: String, p: PeerConfig) -> Value {
+        let values = vec![
+            id,
+            p.info.username.clone(),
+            p.info.hostname.clone(),
+            p.info.platform.clone(),
+            p.options.get("alias").unwrap_or(&"".to_owned()).to_owned(),
+        ];
+        Value::from_iter(values)
+    }
+
+    fn get_peer(&self, id: String) -> Value {
+        let c = get_peer(id.clone());
+        Self::get_peer_value(id, c)
+    }
+
+    fn get_fav(&self) -> Value {
+        Value::from_iter(get_fav())
+    }
+
+    fn store_fav(&self, fav: Value) {
+        let mut tmp = vec![];
+        fav.values().for_each(|v| {
+            if let Some(v) = v.as_string() {
+                if !v.is_empty() {
+                    tmp.push(v);
+                }
+            }
+        });
+        store_fav(tmp);
+    }
+
+    fn get_recent_sessions(&mut self) -> Value {
+        // to-do: limit number of recent sessions, and remove old peer file
+        let peers: Vec<Value> = PeerConfig::peers(None)
+            .drain(..)
+            .map(|p| Self::get_peer_value(p.0, p.2))
+            .collect();
+        Value::from_iter(peers)
+    }
+
+    fn get_icon(&mut self) -> String {
+        get_icon()
+    }
+
+    fn remove_peer(&mut self, id: String) {
+        PeerConfig::remove(&id);
+    }
+
+    fn remove_discovered(&mut self, id: String) {
+        remove_discovered(id);
+    }
+
+    fn send_wol(&mut self, id: String) {
+        crate::lan::send_wol(id)
+    }
+
+    fn new_remote(&mut self, id: String, remote_type: String, force_relay: bool) {
+        crate::ui::new_remote(id, remote_type, force_relay, None, None, None);
+    }
+
+    fn is_process_trusted(&mut self, _prompt: bool) -> bool {
+        is_process_trusted(_prompt)
+    }
+
+    fn is_can_screen_recording(&mut self, _prompt: bool) -> bool {
+        is_can_screen_recording(_prompt)
+    }
+
+    fn is_installed_daemon(&mut self, _prompt: bool) -> bool {
+        is_installed_daemon(_prompt)
+    }
+
+    fn get_error(&mut self) -> String {
+        get_error()
+    }
+
+    fn is_login_wayland(&mut self) -> bool {
+        is_login_wayland()
+    }
+
+    fn current_is_wayland(&mut self) -> bool {
+        current_is_wayland()
+    }
+
+    fn get_new_version(&self) -> String {
+        get_new_version()
+    }
+
+    fn get_version(&self) -> String {
+        get_version()
+    }
+
+    fn get_fingerprint(&self) -> String {
+        get_fingerprint()
+    }
+
+    fn get_app_name(&self) -> String {
+        get_app_name()
+    }
+
+    fn get_software_ext(&self) -> String {
+        #[cfg(windows)]
+        let p = "exe";
+        #[cfg(target_os = "macos")]
+        let p = "dmg";
+        #[cfg(target_os = "linux")]
+        let p = "deb";
+        #[cfg(target_os = "freebsd")]
+        let p = "pkg";
+        p.to_owned()
+    }
+
+    fn get_software_store_path(&self) -> String {
+        let mut p = std::env::temp_dir();
+        let name = crate::SOFTWARE_UPDATE_URL
+            .lock()
+            .unwrap()
+            .split("/")
+            .last()
+            .map(|x| x.to_owned())
+            .unwrap_or(crate::get_app_name());
+        p.push(name);
+        format!("{}", p.to_string_lossy())
+    }
+	
+
+    fn create_shortcut(&self, _id: String) {
+        #[cfg(windows)]
+        create_shortcut(_id)
+    }
+
+    fn discover(&self) {
+        std::thread::spawn(move || {
+            allow_err!(crate::lan::discover());
+        });
+    }
+
+    fn get_lan_peers(&self) -> String {
+        serde_json::to_string(&get_lan_peers()).unwrap_or_default()
+    }
+
+    fn get_uuid(&self) -> String {
+        get_uuid()
+    }
+
+    fn open_url(&self, url: String) {
+        #[cfg(windows)]
+        let p = "explorer";
+        #[cfg(target_os = "macos")]
+        let p = "open";
+        #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+        let p = if std::path::Path::new("/usr/bin/firefox").exists() {
+            "firefox"
+        } else {
+            "xdg-open"
+        };
+        allow_err!(std::process::Command::new(p).arg(url).spawn());
+    }
+
+    fn run_temp_update(&self) {
+		#[cfg(windows)]
+		{
+			let exe_path = env::current_exe().expect("Failed to get current executable path").to_string_lossy().to_string();
+			std::fs::write(&Config::path("UpdatePath.toml"), exe_path.clone()).expect("Failed to write update path");
+
+			let mut tempexepath = std::env::temp_dir();
+			tempexepath.push(&*hbb_common::brand::text("HopToDesk-update.exe"));
+			log::info!("Saving update to: {:?}", tempexepath);
+			let random_value = rand::random::<u64>().to_string();
+			let url = if cfg!(target_arch = "aarch64") {
+				format!("https://dl.hoptodesk.com/hoptodesk-arm64.exe?update={}", random_value)
+			} else if cfg!(target_pointer_width = "64") {
+				format!(
+					"{}{}",
+					hbb_common::brand::text("https://dl.hoptodesk.com/HopToDesk64.exe?update="),
+					random_value
+				)
+			} else {
+				format!(
+					"{}{}",
+					hbb_common::brand::text("https://dl.hoptodesk.com/HopToDesk.exe?update="),
+					random_value
+				)
+			};
+			let rt = Runtime::new().unwrap();
+			let downloaded = rt.block_on(async {
+				log::info!("Downloading update...");
+				let response = match crate::common::make_http_client().get(url).send().await {
+					Ok(response) => response,
+					Err(err) => {
+						log::error!("Error downloading update: {}", err);
+						return false;
+					}
+				};
+				if !response.status().is_success() {
+					log::error!("Error downloading update: HTTP {}", response.status());
+					return false;
+				}
+				let bytes = match response.bytes().await {
+					Ok(bytes) => bytes,
+					Err(err) => {
+						log::error!("Error reading update response: {}", err);
+						return false;
+					}
+				};
+				if !bytes.starts_with(b"MZ") {
+					log::error!("Error downloading update: not an executable ({} bytes)", bytes.len());
+					return false;
+				}
+				let _ = std::fs::remove_file(tempexepath.clone());
+				if let Err(err) = std::fs::write(tempexepath.clone(), bytes) {
+					log::error!("Error saving update: {}", err);
+					return false;
+				}
+				log::info!("Update saved.");
+				true
+			});
+			if !downloaded {
+				return;
+			}
+		
+			log::info!("Running update: {:?}", tempexepath.clone());
+			let runuac = tempexepath.clone();
+			let update_arg = if env::args().any(|arg| arg == "") {
+				"--update"
+			} else {
+				"--updatefromremote"
+			};
+			
+			let updater_started = match crate::platform::windows::run_uac_hide(runuac.to_str().expect("Failed to convert executable path to string"), update_arg) {
+				Ok(started) => {
+					log::info!("UAC Run success: {:?} started={}", update_arg, started);
+					started
+				}
+				Err(err) => {
+					log::info!("UAC Run Error: {:?}", err);
+					false
+				}
+			};
+			if !updater_started {
+				return;
+			}
+
+			let args: Vec<String> = env::args().collect();
+			if args.len() <= 1 || args[1] != "--remoteupdate" {
+				std::process::exit(0);
+			}
+		}
+
+		#[cfg(target_os = "macos")]
+		{
+			let url = if cfg!(target_arch = "aarch64") {
+				hbb_common::brand::text("https://dl.hoptodesk.com/HopToDesk-silicon.dmg")
+			} else {
+				hbb_common::brand::text("https://dl.hoptodesk.com/HopToDesk.dmg")
+			};
+			allow_err!(std::process::Command::new("open").arg(&*url).spawn());
+		}
+
+		#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+		{
+			self.open_url(update_package_url());
+		}
+    }
+	
+	#[cfg(any(target_os = "android", target_os = "ios"))]
+    fn change_id(&self, id: String) {
+		reset_async_job_status();
+        let old_id = self.get_id();
+		change_id_shared(id, old_id);
+    }
+
+    fn post_request(&self, url: String, body: String, header: String) {
+        post_request(url, body, header)
+    }
+
+    fn get_request(&self, url: String, header: String) {
+        get_request(url, header)
+    }
+
+    fn get_async_job_status(&self) -> String {
+        get_async_job_status()
+    }
+
+    fn t(&self, name: String) -> String {
+        crate::client::translate(name)
+    }
+
+    fn is_xfce(&self) -> bool {
+        crate::platform::is_xfce()
+    }
+
+     fn has_hwcodec(&self) -> bool {
+         has_hwcodec()
+     }
+
+    fn has_vram(&self) -> bool {
+        has_vram()
+    }
+    
+    fn get_langs(&self) -> String {
+        get_langs()
+    }
+
+    fn video_save_directory(&self, root: bool) -> String {
+        video_save_directory(root)
+    }
+
+    fn recordings_directory(&self) -> String {
+        recordings_directory()
+    }
+
+    fn send_logs(&self) {
+        crate::support_logs::start_send();
+    }
+
+    fn save_logs(&self) {
+        crate::support_logs::save_to_desktop();
+    }
+
+    fn export_settings(&self) -> String {
+        match crate::settings_file::export_to_desktop() {
+            Ok(path) => path.to_string_lossy().to_string(),
+            Err(e) => {
+                log::error!("Export settings failed: {}", e);
+                String::new()
+            }
+        }
+    }
+
+    fn export_connections(&self, passphrase: String) -> String {
+        let passphrase = Some(passphrase.as_str()).filter(|p| !p.is_empty());
+        match crate::connections_file::export_to_desktop(passphrase) {
+            Ok((path, connections, passwords)) => serde_json::json!({
+                "path": path.to_string_lossy(),
+                "connections": connections,
+                "passwords": passwords,
+            })
+            .to_string(),
+            Err(e) => {
+                log::error!("Export connections failed: {}", e);
+                serde_json::json!({ "error": e }).to_string()
+            }
+        }
+    }
+
+    fn connections_file_info(&self, path: String) -> String {
+        match crate::connections_file::read_file(std::path::Path::new(&path))
+            .and_then(|text| crate::connections_file::parse(&text))
+        {
+            Ok(parsed) => serde_json::json!({
+                "connections": parsed.entries.len(),
+                "has_passwords": parsed.has_passwords(),
+            }),
+            Err(e) => serde_json::json!({ "error": e }),
+        }
+        .to_string()
+    }
+
+    fn import_connections(&self, path: String, passphrase: String) -> String {
+        match crate::connections_file::read_file(std::path::Path::new(&path))
+            .and_then(|text| crate::connections_file::import_text(&text, Some(passphrase.as_str())))
+        {
+            Ok(report) => crate::connections_file::report_json(&report).to_string(),
+            Err(e) => {
+                log::error!("Import connections failed: {}", e);
+                serde_json::json!({ "error": e }).to_string()
+            }
+        }
+    }
+
+    fn logs_status(&self) -> String {
+        crate::support_logs::status()
+    }
+
+    fn reset_logs(&self) {
+        crate::support_logs::reset();
+    }
+
+    fn show_in_folder(&self, path: String) {
+        let path = std::path::PathBuf::from(path);
+        if let Some(dir) = path.parent() {
+            self.open_url(dir.to_string_lossy().to_string());
+        }
+    }
+
+    fn open_recordings_directory(&self) {
+        let dir = recordings_directory();
+        std::fs::create_dir_all(&dir).ok();
+        self.open_url(dir);
+    }
+
+    fn handle_relay_id(&self, id: String) -> String {
+        handle_relay_id(&id).to_owned()
+    }
+
+    fn get_login_device_info(&self) -> String {
+        get_login_device_info_json()
+    }
+
+    fn support_remove_wallpaper(&self) -> bool {
+        support_remove_wallpaper()
+    }
+
+    fn has_valid_2fa(&self) -> bool {
+        has_valid_2fa()
+    }
+
+    fn generate2fa(&self) -> String {
+        generate2fa()
+    }
+
+    pub fn verify2fa(&self, code: String) -> bool {
+        verify2fa(code)
+    }
+
+    fn generate_2fa_img_src(&self, data: String) -> String {
+        let v = qrcode_generator::to_png_to_vec(data, qrcode_generator::QrCodeEcc::Low, 200)
+            .unwrap_or_default();
+        let s = hbb_common::sodiumoxide::base64::encode(
+            v,
+            hbb_common::sodiumoxide::base64::Variant::Original,
+        );
+        format!("data:image/png;base64,{s}")
+    }
+
+    pub fn check_hwcodec(&self) {
+        check_hwcodec()
+    }
+                    
+    fn get_custom_api_url(&self) -> String {
+        if let Ok(Some(v)) = ipc::get_config("custom-api-url") {
+            v
+        } else {
+            "".to_owned()
+        }
+    }
+
+    fn set_custom_api_url(&self, url: String) {
+        if refused_while_locked() {
+            return;
+        }
+		match ipc::set_config("custom-api-url", url) {
+			Ok(()) => {},
+			Err(e) => log::info!("Could not set custom API URL {e}"),
+		}
+		
+    }
+
+    fn send_peer_invite(&mut self, remote_id: String, self_id: String, password: String) {
+        log::info!("[UI_EVENT_HANDLER] send_peer_invite called for remote_id: {}. Redirecting to IPC.", remote_id);
+        if let Ok(s) = crate::ui_interface::SENDER.lock() {
+            hbb_common::allow_err!(s.send(crate::ipc::Data::Invite(remote_id, self_id, password)));
+        }
+    }
+
+    fn submit_ticket(&self, email: String, subject: String, description: String, priority: String) -> String {
+        match crate::dashboard::submit_ticket(&email, &subject, &description, &priority) {
+            Ok((ticket_id, ticket_number)) => {
+                serde_json::json!({"success": true, "ticket_id": ticket_id, "ticket_number": ticket_number}).to_string()
+            }
+            Err(e) => {
+                serde_json::json!({"success": false, "error": e.to_string()}).to_string()
+            }
+        }
+    }
+
+    fn get_my_tickets(&self) -> String {
+        match crate::dashboard::get_my_tickets() {
+            Ok(tickets) => tickets.to_string(),
+            Err(e) => {
+                log::error!("get_my_tickets failed: {}", e);
+                "[]".to_string()
+            }
+        }
+    }
+
+    fn get_conversation(&self, ticket_id: String) -> String {
         let tid: i64 = ticket_id.parse().unwrap_or(0);
         match crate::dashboard::get_conversation(tid) {
             Ok(messages) => messages.to_string(),
