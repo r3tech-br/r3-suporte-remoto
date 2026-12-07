@@ -7,7 +7,7 @@ Esta pasta contém a página estática para `suporte-remoto.gestao.r3tech.app.br
 - `index.html`: página responsiva em português; busca a versão mais recente na API pública de Releases do GitHub e libera o botão quando encontra um `.exe`.
 - `r3-logo-512.png`: marca R3 Tech usada no cabeçalho.
 
-Enquanto não houver um instalador Windows publicado em Releases, a página informa que a primeira versão está em preparação e mantém o botão indisponível. Isso evita oferecer o instalador original do HopToDesk como se fosse a edição R3.
+Enquanto não houver um executável Windows publicado em Releases, a página informa que a primeira versão está em preparação e mantém o botão indisponível. Isso evita oferecer o aplicativo original do HopToDesk como se fosse a edição R3.
 
 ## Publicação
 

@@ -1,0 +1,42 @@
+name: Build R3 Suporte Remoto for Windows
+
+on:
+  push:
+    branches:
+      - branding/r3-suporte-remoto
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build Windows executable
+        run: cargo build --locked --release --features packui,standalone
+
+      - name: Stage executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item target/release/hoptodesk.exe dist/R3-Suporte-Remoto-Windows-x64.exe
+          Copy-Item LICENSE dist/LICENSE-AGPL-3.0.txt
+
+      - name: Upload build candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: R3-Suporte-Remoto-Windows-x64
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
