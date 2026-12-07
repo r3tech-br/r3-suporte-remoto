@@ -1,10 +1,10 @@
 html {
     var(selected-row): #DBEAFE;
-    var(selected-text): #0052CC;
+    var(selected-text): #034EA0;
 }
 
 html.darktheme {
-    var(selected-row): #1E3A5F;
+    var(selected-row): #012F61;
     var(selected-text): #BFDBFE;
 }
 
@@ -338,7 +338,7 @@ div.toolbar > div.send.noselection:hover {
 
 html.darktheme div.toolbar > div.send.noselection,
 html.darktheme div.toolbar > div.send.noselection:hover {
-  background: #1E3A5F;
+  background: #012F61;
   color: #64748B;
 }
 
@@ -429,13 +429,13 @@ span.ft-ic svg {
   size: 14px;
 }
 
-span.ft-ic.dir { background: #E3F2FD; color: #2C8CFF; }
+span.ft-ic.dir { background: #E3F2FD; color: #016EE4; }
 span.ft-ic.doc { background: color(gray-bg); color: color(light-text); }
 span.ft-ic.img { background: #DCFCE7; color: #15803D; }
 span.ft-ic.zip { background: #FEF3C7; color: #B45309; }
 span.ft-ic.exe { background: #EDE9FE; color: #6D28D9; }
 
-html.darktheme span.ft-ic.dir { background: #1E3A5F; color: #93C5FD; }
+html.darktheme span.ft-ic.dir { background: #012F61; color: #93C5FD; }
 html.darktheme span.ft-ic.img { background: #14532D; color: #86EFAC; }
 html.darktheme span.ft-ic.zip { background: #78350F; color: #FCD34D; }
 html.darktheme span.ft-ic.exe { background: #3B0764; color: #C4B5FD; }

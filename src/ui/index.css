@@ -35,7 +35,7 @@ body {
 .brand-name {
     font-size: 1.2em;
     font-weight: bold;
-    color: #1E3A5F;
+    color: #012F61;
     letter-spacing: 0.5px;
 }
 
@@ -58,8 +58,8 @@ svg#settings-gear {
 }
 
 svg#settings-gear:hover, svg#settings-gear:focus {
-    color: #1E3A5F;
-    outline: 1px solid #2C8CFF;
+    color: #012F61;
+    outline: 1px solid #016EE4;
     outline-offset: 2px;
     border-radius: 4px;
 }
@@ -139,7 +139,7 @@ svg#settings-gear:hover, svg#settings-gear:focus {
 
 .copy-pill:hover, .copy-pill:focus {
     background: #BBDEFB;
-    outline: 1px solid #2C8CFF;
+    outline: 1px solid #016EE4;
 }
 
 .copy-pill svg {
@@ -168,19 +168,19 @@ svg#settings-gear:hover, svg#settings-gear:focus {
     padding: 3px 12px 3px 9px;
     cursor: pointer;
     font-size: 0.75em;
-    color: #2C8CFF;
+    color: #016EE4;
     font-weight: 700;
 }
 
 .invite-pill:hover, .invite-pill:focus {
     background: #D0E3FF;
-    outline: 1px solid #2C8CFF;
+    outline: 1px solid #016EE4;
 }
 
 .invite-pill svg {
     width: 12px;
     height: 12px;
-    color: #2C8CFF;
+    color: #016EE4;
     vertical-align: middle;
 }
 
@@ -258,7 +258,7 @@ svg#settings-gear:hover, svg#settings-gear:focus {
 
 .idbox {
     font-family: 'opensans-semb', Helvetica, Verdana;
-    color: #1E3A5F;
+    color: #012F61;
     font-size: 1.5em;
     height: 1.3em;
     user-select: all;
@@ -316,7 +316,7 @@ svg#settings-gear:hover, svg#settings-gear:focus {
 
 .passwordbox {
     font-family: 'opensans-semb', Helvetica, Verdana;
-    color: #1E3A5F;
+    color: #012F61;
     font-size: 1.5em;
     height: 1.3em;
     user-select: all;
@@ -371,7 +371,7 @@ svg#settings-gear:hover, svg#settings-gear:focus {
 .pw-modal-title {
     font-size: 1em;
     font-weight: bold;
-    color: #1E3A5F;
+    color: #012F61;
 }
 
 .pw-modal-close {
@@ -383,7 +383,7 @@ svg#settings-gear:hover, svg#settings-gear:focus {
 }
 
 .pw-modal-close:hover {
-    color: #1E3A5F;
+    color: #012F61;
     background: #F1F5F9;
 }
 
@@ -403,7 +403,7 @@ svg#settings-gear:hover, svg#settings-gear:focus {
 .pw-section-title {
     font-size: 0.8em;
     font-weight: bold;
-    color: #1E3A5F;
+    color: #012F61;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
@@ -500,7 +500,7 @@ svg#settings-gear:hover, svg#settings-gear:focus {
 .pw-random-display {
     font-family: monospace;
     font-size: 1.1em;
-    color: #1E3A5F;
+    color: #012F61;
     letter-spacing: 1px;
     font-weight: bold;
 }
@@ -647,7 +647,7 @@ svg#settings-gear:hover, svg#settings-gear:focus {
 }
 
 .toggle-switch input:checked + .toggle-slider {
-    background: #2C8CFF;
+    background: #016EE4;
 }
 
 .toggle-switch input:checked + .toggle-slider::after {
@@ -704,8 +704,8 @@ menu#remote-context li.check-option.selected span {
 }
 
 .connect-buttons button#connect {
-    background: #2C8CFF;
-    border-color: #2C8CFF;
+    background: #016EE4;
+    border-color: #016EE4;
 }
 
 .connect-buttons button#connect:hover {
@@ -793,7 +793,7 @@ div.sessions-tab span.active {
     cursor: default;
     border-radius: 8px;
     background: white;
-    color: #2D81D4;
+    color: #016EE4;
     font-weight: 600;
     box-shadow: 0 1px 3px rgba(0,0,0,0.08);
 }
@@ -901,7 +901,7 @@ input {
 button#install-btn,
 button#mac-install-daemon {
     font-family: 'opensans-semb';
-    background: #2C8CFF;
+    background: #016EE4;
     color: white;
     border: none;
     border-radius: 5px;
@@ -1178,7 +1178,7 @@ html.darktheme .toggle-switch input:checked + .toggle-slider {
 }
 
 html.darktheme .unlink-pill {
-    background: #1E3A5F;
+    background: #012F61;
     color: #60A5FA;
 }
 
@@ -1191,7 +1191,7 @@ html.darktheme .unlink-pill svg {
 }
 
 html.darktheme .copy-pill {
-    background: #1E3A5F;
+    background: #012F61;
     color: #60A5FA;
 }
 
@@ -1215,7 +1215,7 @@ html.darktheme .copy-pill.copied svg {
 }
 
 html.darktheme .invite-pill {
-    background: #1E3A5F;
+    background: #012F61;
     color: #60A5FA;
 }
 
@@ -1229,7 +1229,7 @@ html.darktheme .invite-pill svg {
 }
 
 html.darktheme .pw-pill {
-    background: #1E3A5F;
+    background: #012F61;
     color: #60A5FA;
 }
 
@@ -1316,12 +1316,12 @@ html.darktheme .pw-option {
 }
 
 html.darktheme .pw-option:hover {
-    background: #1E3A5F;
+    background: #012F61;
     border-color: #60A5FA;
 }
 
 html.darktheme .pw-option.selected {
-    background: #1E3A5F;
+    background: #012F61;
     color: #93C5FD;
     border-color: #3B82F6;
 }
@@ -1333,7 +1333,7 @@ html.darktheme .pw-btn-outline {
 }
 
 html.darktheme .pw-btn-outline:hover {
-    background: #1E3A5F;
+    background: #012F61;
 }
 
 html.darktheme div.search-id input {
@@ -1369,7 +1369,7 @@ popup[role="tooltip"] {
 
 #ticket-icon:hover, #ticket-icon:focus {
     color: #0056b3;
-    outline: 1px solid #2C8CFF;
+    outline: 1px solid #016EE4;
     outline-offset: 2px;
     border-radius: 4px;
 }
@@ -1591,7 +1591,7 @@ svg#menu:hover {
 }
 
 svg#edit:hover {
-    color: #1E3A5F;
+    color: #012F61;
 }
 
 svg#edit {
@@ -1969,7 +1969,7 @@ li:disabled, li:disabled:hover {
 }
 
 #settings-panel .toggle-switch.toggle-on {
-    background: #2C8CFF;
+    background: #016EE4;
 }
 
 #settings-panel .toggle-switch.toggle-off {
@@ -2056,7 +2056,7 @@ html.darktheme div.page-footer {
 }
 
 div.page-footer span.link {
-    color: #2D81D4;
+    color: #016EE4;
     cursor: pointer;
 }
 

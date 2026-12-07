@@ -19,7 +19,7 @@ class AddressBook: Reactor.Component
             return <div style="margin: *"><div #login-link tabindex="0" .link style="margin: *; width: 100px; text-align: center; font-size: 1.2em;">{translate("Login")}</div></div>;
         }
         if (abLoading) {
-            return <div style="margin: *"><progress style="color: #0071ff" /></div>;
+            return <div style="margin: *"><progress style="color: #016EE4" /></div>;
         } else if (abError) {
             return <div style="margin: *; text-align: center;">{abError}
                 <div #retry tabindex="0" .link style="margin-left: 1em;">{translate("Retry")}</div>
