@@ -243,7 +243,7 @@ class MsgboxComponent: Reactor.Component {
         var name = this.getIconName();
         if (name == "success") return "#32bea6";
         if (name == "error" || name == "delete") return "#e04f5f";
-        return "#2C8CFF";
+        return "#016EE4";
     }
 
     function hasSkip() {

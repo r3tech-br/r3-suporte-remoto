@@ -26,6 +26,7 @@ type Rules = Vec<(String, String)>;
 #[serde(default)]
 struct BrandFile {
     app_name: String,
+    internal_name: String,
     company_url: String,
     privacy_url: String,
     owner_name: String,
@@ -38,6 +39,7 @@ struct BrandFile {
 
 struct Brand {
     name: String,
+    internal_name: String,
     owner_name: String,
     license_in_file_properties: bool,
     featured_data_url: Option<String>,
@@ -54,10 +56,10 @@ static BRAND: OnceLock<Brand> = OnceLock::new();
 
 pub fn init(data: &[u8]) -> Result<(), String> {
     let brand = Brand::parse(data)?;
-    *crate::config::APP_NAME.write().unwrap() = brand.name.clone();
+    *crate::config::APP_NAME.write().unwrap() = brand.internal_name.clone();
     #[cfg(target_os = "macos")]
     {
-        *crate::config::ORG.write().unwrap() = format!("com.{}", lower_of(&brand.name));
+        *crate::config::ORG.write().unwrap() = format!("com.{}", lower_of(&brand.internal_name));
     }
     BRAND
         .set(brand)
@@ -66,6 +68,10 @@ pub fn init(data: &[u8]) -> Result<(), String> {
 
 pub fn is_set() -> bool {
     BRAND.get().is_some()
+}
+
+pub fn app_name() -> Option<&'static str> {
+    BRAND.get().map(|brand| brand.name.as_str())
 }
 
 pub fn text(literal: &str) -> Cow<'_, str> {
@@ -151,6 +157,12 @@ impl Brand {
         if camel_of(&name).is_empty() {
             return Err("app_name has no letters or digits".to_owned());
         }
+        let internal_name = if raw.internal_name.is_empty() {
+            name.clone()
+        } else {
+            let cleaned = clean_app_name(&raw.internal_name);
+            if camel_of(&cleaned).is_empty() { name.clone() } else { cleaned }
+        };
         let company_url = clean_company_url(&raw.company_url);
         let privacy_url = clean_privacy_url(&raw.privacy_url);
         let owner_name = Some(clean_owner_name(&raw.owner_name))
@@ -175,15 +187,27 @@ impl Brand {
         let camel = camel_of(&name);
         let lower = lower_of(&name);
         let ui_rules = ui_rules(&name, &company_url, &privacy_url);
-        let mut source_rules = source_rules(&name, &camel, &lower);
-        source_rules.extend(ui_rules.iter().cloned());
-        let plist_rules = plist_rules(&name, &camel, &lower);
+        let internal_camel = camel_of(&internal_name);
+        let internal_lower = lower_of(&internal_name);
+        let mut source_rules = source_rules(&internal_name, &internal_camel, &internal_lower);
+        if internal_name == name {
+            source_rules.extend(ui_rules.iter().cloned());
+        } else {
+            source_rules.extend(
+                ui_rules
+                    .iter()
+                    .filter(|(from, _)| !from.contains(CAMEL))
+                    .cloned(),
+            );
+        }
+        let plist_rules = plist_rules(&internal_name, &internal_camel, &internal_lower);
         let mut script_rules = vec![(
             format!("\"{CAMEL} wants to "),
             format!("\"{name} wants to "),
         )];
         script_rules.extend(plist_rules.iter().cloned());
         Ok(Brand {
+            internal_name,
             owner_name,
             license_in_file_properties: raw.license_in_file_properties,
             featured_data_url,

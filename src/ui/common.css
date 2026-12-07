@@ -1,6 +1,6 @@
 html {
-    var(accent): #0052CC;
-    var(button): #2C8CFF;
+    var(accent): #034EA0;
+    var(button): #016EE4;
     var(gray-bg): #F1F5F9;
     var(gray-bg-grad): #F8FAFC;
     var(bg): white;
@@ -13,7 +13,7 @@ html {
     var(menu-hover): #EFF6FF;
     var(dark-red): #DC2626;
     var(dark-yellow): #F59E0B;
-    var(dark-blue): #1E3A5F;
+    var(dark-blue): #012F61;
     var(green-blue): #0F766E;
     var(gray-blue): #1E293B;
     var(blue-green): #0891B2;

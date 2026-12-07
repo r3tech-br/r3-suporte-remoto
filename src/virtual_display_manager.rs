@@ -1,4 +1,6 @@
-use hbb_common::{platform::windows::is_windows_version_or_greater, ResultType};
+use hbb_common::ResultType;
+#[cfg(not(feature = "no-vdd"))]
+use hbb_common::platform::windows::is_windows_version_or_greater;
 
 pub const HTD_IDD_DEVICE_STRING: &'static str = "HTD Virtual Display\0";
 
@@ -16,11 +18,15 @@ pub fn get_cur_device_string() -> &'static str {
 }
 
 pub fn is_virtual_display_supported() -> bool {
-    #[cfg(target_os = "windows")]
+    #[cfg(feature = "no-vdd")]
+    {
+        false
+    }
+    #[cfg(all(not(feature = "no-vdd"), target_os = "windows"))]
     {
         is_windows_version_or_greater(10, 0, 17763, 0, 0)
     }
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(all(not(feature = "no-vdd"), not(target_os = "windows")))]
     {
         false
     }
@@ -31,16 +37,23 @@ pub fn plug_in_headless() -> ResultType<()> {
 }
 
 pub fn get_platform_additions() -> serde_json::Map<String, serde_json::Value> {
-    let mut map = serde_json::Map::new();
-    if !crate::platform::windows::is_self_service_running() {
-        return map;
+    #[cfg(feature = "no-vdd")]
+    {
+        serde_json::Map::new()
     }
-    map.insert("idd_impl".into(), serde_json::json!(IDD_IMPL));
-    let count = htd_idd::get_monitor_count();
-    if count > 0 {
-        map.insert("htd_virtual_displays".into(), serde_json::json!(count));
+    #[cfg(not(feature = "no-vdd"))]
+    {
+        let mut map = serde_json::Map::new();
+        if !crate::platform::windows::is_self_service_running() {
+            return map;
+        }
+        map.insert("idd_impl".into(), serde_json::json!(IDD_IMPL));
+        let count = htd_idd::get_monitor_count();
+        if count > 0 {
+            map.insert("htd_virtual_displays".into(), serde_json::json!(count));
+        }
+        map
     }
-    map
 }
 
 #[inline]
@@ -69,6 +82,7 @@ pub fn reset_all() -> ResultType<()> {
     htd_idd::reset_all()
 }
 
+#[cfg(not(feature = "no-vdd"))]
 pub mod htd_idd {
     use super::windows;
     use hbb_common::{bail, lazy_static, log, tokio::time::Instant, ResultType};
@@ -482,6 +496,43 @@ pub mod htd_idd {
             }
         }
         None
+    }
+}
+
+#[cfg(feature = "no-vdd")]
+pub mod htd_idd {
+    use hbb_common::{bail, ResultType};
+
+    pub fn plug_in_headless() -> ResultType<()> {
+        bail!("Virtual display support is not included in this R3 build.");
+    }
+
+    pub fn plug_in_monitor() -> ResultType<()> {
+        plug_in_headless()
+    }
+
+    pub fn plug_out_monitor() -> ResultType<()> {
+        Ok(())
+    }
+
+    pub fn reset_all() -> ResultType<()> {
+        Ok(())
+    }
+
+    pub fn is_only_display() -> bool {
+        false
+    }
+
+    pub fn get_monitor_count() -> usize {
+        0
+    }
+
+    pub fn is_my_display(_name: &str) -> bool {
+        false
+    }
+
+    pub fn uninstall_driver() -> ResultType<()> {
+        Ok(())
     }
 }
 

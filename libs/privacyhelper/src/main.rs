@@ -26,7 +26,7 @@ use winapi::um::winbase::CREATE_NO_WINDOW;
 use sha2::{Sha256, Digest};
 
 //Only the verified DLL allowed to load
-const EXPECTED_DLL_HASH: &str = "3163008b75b95adb05bea61e095026beb94ef17ae8ec4e2608bc1eb64c55f83d";
+const EXPECTED_DLL_HASH: &str = "7ee26689316c665546d9df33097be53872eae03e718c3e5d6ad6e64c3c5fcbd2";
 
 fn get_dll_path(dll_name: &str) -> Result<PathBuf, String> {
     let exe_path = env::current_exe()

@@ -50,9 +50,9 @@ lazy_static::lazy_static! {
 struct UIHostHandler;
 
 #[cfg(feature = "standalone")]
-static DLL_BYTESPM: &[u8] = include_bytes!("../../PrivacyMode.dll");
+static DLL_BYTESPM: &[u8] = include_bytes!("../PrivacyMode.dll");
 #[cfg(feature = "standalone")]
-static DLL_BYTESPH: &[u8] = include_bytes!("../../privacyhelper.exe");
+static DLL_BYTESPH: &[u8] = include_bytes!("../privacyhelper.exe");
 
 
 struct UI {}

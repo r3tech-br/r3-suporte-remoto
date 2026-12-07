@@ -1,9 +1,9 @@
 html {
-    var(brand): #0052CC;
+    var(brand): #034EA0;
 }
 
 html.darktheme {
-    var(brand): #1E3A5F;
+    var(brand): #012F61;
 }
 
 body {
@@ -386,7 +386,7 @@ div.perm.locked {
 }
 
 html.darktheme div.perm {
-    background: #1E3A5F;
+    background: #012F61;
     color: #BFDBFE;
 }
 

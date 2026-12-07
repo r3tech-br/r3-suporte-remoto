@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "HopToDesk" "\0"
-            VALUE "FileDescription", "hoptodesk" "\0"
+            VALUE "CompanyName", "R3 Tech" "\0"
+            VALUE "FileDescription", "R3 Suporte Remoto" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "hoptodesk" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2022 HopToDesk. All rights reserved." "\0"
             VALUE "OriginalFilename", "hoptodesk.exe" "\0"
-            VALUE "ProductName", "hoptodesk" "\0"
+            VALUE "ProductName", "R3 Suporte Remoto" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

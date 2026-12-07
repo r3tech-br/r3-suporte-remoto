@@ -1,0 +1,108 @@
+name: Build R3 Suporte Remoto for Windows
+
+on:
+  push:
+    branches:
+      - main
+      - branding/r3-suporte-remoto
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install native libraries with vcpkg
+        shell: pwsh
+        run: |
+          $vcpkgRoot = Join-Path $env:RUNNER_TEMP 'vcpkg'
+          git clone --depth 1 https://github.com/microsoft/vcpkg.git $vcpkgRoot
+          & (Join-Path $vcpkgRoot 'bootstrap-vcpkg.bat') -disableMetrics
+          if ($LASTEXITCODE -ne 0) { throw 'vcpkg bootstrap failed' }
+          "VCPKG_ROOT=$vcpkgRoot" >> $env:GITHUB_ENV
+          $env:VCPKG_ROOT = $vcpkgRoot
+          & (Join-Path $vcpkgRoot 'vcpkg.exe') install opus:x64-windows-static libvpx:x64-windows-static libyuv:x64-windows-static
+          if ($LASTEXITCODE -ne 0) { throw 'vcpkg package installation failed' }
+
+      - name: Download and verify privacy helper asset
+        shell: pwsh
+        run: |
+          $assetRoot = Join-Path $env:RUNNER_TEMP 'r3-windows-assets'
+          $privacyDir = Join-Path $assetRoot 'privacy'
+          New-Item -ItemType Directory -Force -Path $privacyDir | Out-Null
+
+          $privacyZip = Join-Path $assetRoot 'TempTopMostWindow_x64.zip'
+          Invoke-WebRequest 'https://github.com/fufesou/RustDeskTempTopMostWindow/releases/download/build_github_ci/TempTopMostWindow_x64.zip' -OutFile $privacyZip
+          $privacyHash = (Get-FileHash $privacyZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($privacyHash -ne '4b1b09f188ced99b53fea2aa91b2e837b2a5de9c38a5d1d7974edd0cfa2b10b1') { throw 'Privacy helper checksum mismatch' }
+          Expand-Archive -Path $privacyZip -DestinationPath $privacyDir -Force
+          $privacyDll = Get-ChildItem -Path $privacyDir -Filter 'WindowInjection.dll' -File -Recurse | Select-Object -First 1
+          if (-not $privacyDll) { throw 'Required upstream asset not found: WindowInjection.dll' }
+          $privacyDllHash = (Get-FileHash $privacyDll.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "Privacy DLL SHA256: $privacyDllHash"
+          if ($privacyDllHash -ne '7ee26689316c665546d9df33097be53872eae03e718c3e5d6ad6e64c3c5fcbd2') { throw 'Privacy DLL does not match the hash pinned by libs/privacyhelper' }
+          Copy-Item $privacyDll.FullName 'PrivacyMode.dll' -Force
+
+      - name: Build privacy helper
+        shell: pwsh
+        run: |
+          cargo build --release --manifest-path libs/privacyhelper/Cargo.toml --target-dir target/privacyhelper
+          if ($LASTEXITCODE -ne 0) { throw 'Privacy helper build failed' }
+          Copy-Item target/privacyhelper/release/privacyhelper.exe privacyhelper.exe -Force
+
+      - name: Build Windows executable
+        run: cargo build --locked --release --features packui,standalone,no-vdd
+
+      - name: Stage executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item target/release/hoptodesk.exe dist/R3-Suporte-Remoto-Windows-x64.exe
+          Copy-Item LICENSE dist/LICENSE-AGPL-3.0.txt
+          $exe = Get-Item dist/R3-Suporte-Remoto-Windows-x64.exe
+          $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $($exe.Name)" | Out-File dist/SHA256SUMS.txt -Encoding ascii
+
+      - name: Upload build candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: R3-Suporte-Remoto-Windows-x64
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
+    needs: windows-x64
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download build candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: R3-Suporte-Remoto-Windows-x64
+          path: dist
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v1.0.{0}', github.run_number) }}
+          name: R3 Suporte Remoto ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v1.0.{0}', github.run_number) }}
+          generate_release_notes: true
+          files: dist/*

@@ -1363,7 +1363,7 @@ pub fn init_brand() {
         Ok(()) => {
             #[cfg(not(any(target_os = "android", target_os = "ios", feature = "flutter")))]
             {
-                wireui::set_app_title(&hbb_common::brand::text("HopToDesk"));
+                wireui::set_app_title(hbb_common::brand::app_name().unwrap_or("HopToDesk"));
                 if let Some(icon) = hbb_common::brand::file("res/32x32.png") {
                     wireui::set_app_icon_png(icon);
                 }
@@ -1373,21 +1373,10 @@ pub fn init_brand() {
     }
 }
 
-#[cfg(windows)]
-fn brand_data() -> Option<Vec<u8>> {
-    crate::platform::windows::own_resource("BRAND")
-}
+const R3_BRAND_DATA: &[u8] = include_bytes!("../branding/brand.json");
 
-#[cfg(target_os = "macos")]
 fn brand_data() -> Option<Vec<u8>> {
-    let exe = std::env::current_exe().ok()?;
-    let contents = exe.parent()?.parent()?;
-    std::fs::read(contents.join("Resources").join("brand.json")).ok()
-}
-
-#[cfg(not(any(windows, target_os = "macos")))]
-fn brand_data() -> Option<Vec<u8>> {
-    None
+    Some(R3_BRAND_DATA.to_vec())
 }
 
 pub fn builtin_network() -> Option<serde_json::Value> {
