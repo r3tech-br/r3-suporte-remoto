@@ -23,6 +23,18 @@ jobs:
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Install native libraries with vcpkg
+        shell: pwsh
+        run: |
+          $vcpkgRoot = Join-Path $env:RUNNER_TEMP 'vcpkg'
+          git clone --depth 1 https://github.com/microsoft/vcpkg.git $vcpkgRoot
+          & (Join-Path $vcpkgRoot 'bootstrap-vcpkg.bat') -disableMetrics
+          if ($LASTEXITCODE -ne 0) { throw 'vcpkg bootstrap failed' }
+          "VCPKG_ROOT=$vcpkgRoot" >> $env:GITHUB_ENV
+          $env:VCPKG_ROOT = $vcpkgRoot
+          & (Join-Path $vcpkgRoot 'vcpkg.exe') install opus:x64-windows-static libvpx:x64-windows-static libyuv:x64-windows-static
+          if ($LASTEXITCODE -ne 0) { throw 'vcpkg package installation failed' }
+
       - name: Build Windows executable
         run: cargo build --locked --release --features packui,standalone
 
