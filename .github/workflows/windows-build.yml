@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - branding/r3-suporte-remoto
+    tags:
+      - 'v*'
   pull_request:
     branches:
       - main
@@ -35,13 +37,12 @@ jobs:
           & (Join-Path $vcpkgRoot 'vcpkg.exe') install opus:x64-windows-static libvpx:x64-windows-static libyuv:x64-windows-static
           if ($LASTEXITCODE -ne 0) { throw 'vcpkg package installation failed' }
 
-      - name: Download and verify upstream Windows assets
+      - name: Download and verify privacy helper asset
         shell: pwsh
         run: |
           $assetRoot = Join-Path $env:RUNNER_TEMP 'r3-windows-assets'
           $privacyDir = Join-Path $assetRoot 'privacy'
-          $driverDir = Join-Path $assetRoot 'driver'
-          New-Item -ItemType Directory -Force -Path $privacyDir, $driverDir | Out-Null
+          New-Item -ItemType Directory -Force -Path $privacyDir | Out-Null
 
           $privacyZip = Join-Path $assetRoot 'TempTopMostWindow_x64.zip'
           Invoke-WebRequest 'https://github.com/fufesou/RustDeskTempTopMostWindow/releases/download/build_github_ci/TempTopMostWindow_x64.zip' -OutFile $privacyZip
@@ -55,21 +56,6 @@ jobs:
           if ($privacyDllHash -ne '7ee26689316c665546d9df33097be53872eae03e718c3e5d6ad6e64c3c5fcbd2') { throw 'Privacy DLL does not match the hash pinned by libs/privacyhelper' }
           Copy-Item $privacyDll.FullName 'PrivacyMode.dll' -Force
 
-          $driverZip = Join-Path $assetRoot 'RustDeskIddDriver_x64.zip'
-          Invoke-WebRequest 'https://github.com/fufesou/RustDeskIddDriver/releases/download/build_github_ci_sign_off/RustDeskIddDriver_x64.zip' -OutFile $driverZip
-          $driverHash = (Get-FileHash $driverZip -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($driverHash -ne 'c3192cccd5b11791f478b7d43696b3ac1272dc7a2a8f1f09f93d6f08fe10e9fd') { throw 'Virtual display driver checksum mismatch' }
-          Expand-Archive -Path $driverZip -DestinationPath $driverDir -Force
-          Write-Host 'Virtual display package files:'
-          Get-ChildItem -Path $driverDir -File -Recurse | ForEach-Object { Write-Host $_.FullName }
-          $vddPath = Join-Path $PWD 'res/vdd'
-          New-Item -ItemType Directory -Force -Path $vddPath | Out-Null
-          foreach ($name in @('HtdVDD.inf', 'HtdVDD.dll', 'HtdVDD.cat', 'vdd_settings.xml', 'HtdVDD-publisher.cer')) {
-            $asset = Get-ChildItem -Path $driverDir -Filter $name -File -Recurse | Select-Object -First 1
-            if (-not $asset) { throw "Required upstream driver asset not found: $name" }
-            Copy-Item $asset.FullName (Join-Path $vddPath $name) -Force
-          }
-
       - name: Build privacy helper
         shell: pwsh
         run: |
@@ -78,7 +64,7 @@ jobs:
           Copy-Item target/privacyhelper/release/privacyhelper.exe privacyhelper.exe -Force
 
       - name: Build Windows executable
-        run: cargo build --locked --release --features packui,standalone
+        run: cargo build --locked --release --features packui,standalone,no-vdd
 
       - name: Stage executable
         shell: pwsh
@@ -86,6 +72,9 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item target/release/hoptodesk.exe dist/R3-Suporte-Remoto-Windows-x64.exe
           Copy-Item LICENSE dist/LICENSE-AGPL-3.0.txt
+          $exe = Get-Item dist/R3-Suporte-Remoto-Windows-x64.exe
+          $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $($exe.Name)" | Out-File dist/SHA256SUMS.txt -Encoding ascii
 
       - name: Upload build candidate
         uses: actions/upload-artifact@v4
@@ -94,3 +83,24 @@ jobs:
           path: dist/*
           if-no-files-found: error
           retention-days: 14
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: windows-x64
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download build candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: R3-Suporte-Remoto-Windows-x64
+          path: dist
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: R3 Suporte Remoto ${{ github.ref_name }}
+          generate_release_notes: true
+          files: dist/*
