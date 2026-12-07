@@ -48,6 +48,8 @@ jobs:
           $privacyHash = (Get-FileHash $privacyZip -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($privacyHash -ne '4b1b09f188ced99b53fea2aa91b2e837b2a5de9c38a5d1d7974edd0cfa2b10b1') { throw 'Privacy helper checksum mismatch' }
           Expand-Archive -Path $privacyZip -DestinationPath $privacyDir -Force
+          Write-Host 'Privacy package files:'
+          Get-ChildItem -Path $privacyDir -File -Recurse | ForEach-Object { Write-Host $_.FullName }
           foreach ($name in @('PrivacyMode.dll', 'privacyhelper.exe')) {
             $asset = Get-ChildItem -Path $privacyDir -Filter $name -File -Recurse | Select-Object -First 1
             if (-not $asset) { throw "Required upstream asset not found: $name" }
@@ -59,6 +61,8 @@ jobs:
           $driverHash = (Get-FileHash $driverZip -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($driverHash -ne 'c3192cccd5b11791f478b7d43696b3ac1272dc7a2a8f1f09f93d6f08fe10e9fd') { throw 'Virtual display driver checksum mismatch' }
           Expand-Archive -Path $driverZip -DestinationPath $driverDir -Force
+          Write-Host 'Virtual display package files:'
+          Get-ChildItem -Path $driverDir -File -Recurse | ForEach-Object { Write-Host $_.FullName }
           $vddPath = Join-Path $PWD 'res/vdd'
           New-Item -ItemType Directory -Force -Path $vddPath | Out-Null
           foreach ($name in @('HtdVDD.inf', 'HtdVDD.dll', 'HtdVDD.cat', 'vdd_settings.xml', 'HtdVDD-publisher.cer')) {
