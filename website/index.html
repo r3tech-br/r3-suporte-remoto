@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#061a33">
+  <meta name="description" content="Baixe o R3 Suporte Remoto para receber atendimento técnico da R3 Tech.">
+  <title>R3 Suporte Remoto | R3 Tech</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --navy: #061a33;
+      --navy-2: #0b2648;
+      --blue: #016ee4;
+      --blue-2: #034ea0;
+      --ink: #f4f8ff;
+      --muted: #b7c6d9;
+      --line: rgba(185, 211, 243, .18);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 82% 16%, rgba(1, 110, 228, .28), transparent 34rem),
+        radial-gradient(ellipse at 10% 85%, rgba(3, 78, 160, .22), transparent 32rem),
+        var(--navy);
+    }
+    a { color: inherit; }
+    .shell { width: min(1120px, calc(100% - 40px)); margin: auto; }
+    header { min-height: 88px; display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+    .brand { display: inline-flex; align-items: center; gap: 13px; text-decoration: none; }
+    .brand img { width: 48px; height: 48px; border-radius: 14px; }
+    .brand strong { display: block; letter-spacing: .01em; font-size: 1.02rem; }
+    .brand span { display: block; margin-top: 2px; color: var(--muted); font-size: .78rem; }
+    main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); gap: 64px; align-items: center; padding: 88px 0 78px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: #a9d2ff; font-weight: 700; font-size: .83rem; letter-spacing: .11em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 24px; height: 2px; background: var(--blue); }
+    h1 { max-width: 680px; margin: 20px 0 18px; font-size: clamp(2.7rem, 6vw, 4.8rem); line-height: 1.02; letter-spacing: -.055em; }
+    h1 em { color: #58a9ff; font-style: normal; }
+    .intro { max-width: 590px; color: var(--muted); font-size: 1.12rem; line-height: 1.7; }
+    .download-card { padding: 30px; border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(155deg, rgba(16, 48, 84, .88), rgba(8, 28, 53, .92)); box-shadow: 0 28px 80px rgba(0, 0, 0, .22); }
+    .download-card h2 { margin: 0 0 8px; font-size: 1.35rem; }
+    .download-card p { margin: 0; color: var(--muted); line-height: 1.6; }
+    .download-button { display: flex; justify-content: center; align-items: center; width: 100%; min-height: 58px; margin: 24px 0 12px; padding: 14px 18px; border: 0; border-radius: 12px; color: #fff; background: linear-gradient(110deg, var(--blue), #1688ff); box-shadow: 0 10px 28px rgba(1, 110, 228, .25); font: inherit; font-weight: 750; text-decoration: none; transition: transform .15s ease, filter .15s ease; }
+    .download-button:hover:not([aria-disabled="true"]) { transform: translateY(-2px); filter: brightness(1.08); }
+    .download-button[aria-disabled="true"] { cursor: not-allowed; opacity: .62; box-shadow: none; }
+    .download-meta { min-height: 24px; color: #c8d6e8; text-align: center; font-size: .84rem; }
+    .release-link { display: inline-block; margin-top: 8px; color: #a9d2ff; font-size: .9rem; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 27px 0 58px; border-top: 1px solid var(--line); }
+    .step { display: flex; gap: 14px; }
+    .step-number { display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center; border: 1px solid rgba(88, 169, 255, .4); border-radius: 10px; color: #a9d2ff; font-weight: 700; }
+    .step strong { display: block; margin: 1px 0 5px; }
+    .step p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+    footer { padding: 22px 0 30px; border-top: 1px solid var(--line); color: #92a7c0; font-size: .82rem; line-height: 1.6; }
+    footer a { color: #b9d8fa; }
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 32px, 560px); }
+      header { min-height: 76px; }
+      main { grid-template-columns: 1fr; gap: 36px; padding: 60px 0 52px; }
+      h1 { font-size: clamp(2.65rem, 13vw, 4rem); }
+      .steps { grid-template-columns: 1fr; gap: 18px; padding-bottom: 38px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell">
+      <a class="brand" href="https://r3tech.app.br" aria-label="R3 Tech">
+        <img src="r3-logo-512.png" width="48" height="48" alt="Logo R3 Tech">
+        <span><strong>R3 Suporte Remoto</strong><span>Atendimento técnico R3 Tech</span></span>
+      </a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section aria-labelledby="hero-title">
+      <div class="eyebrow">Suporte remoto R3 Tech</div>
+      <h1 id="hero-title">O suporte da R3, <em>mais perto.</em></h1>
+      <p class="intro">Baixe o R3 Suporte Remoto para que nossa equipe possa ajudar você diretamente no seu computador, com sua autorização.</p>
+    </section>
+
+    <section class="download-card" aria-labelledby="download-title">
+      <h2 id="download-title">Para Windows</h2>
+      <p>Disponível para computadores Windows de 64 bits. Baixe e abra o instalador quando a equipe da R3 orientar.</p>
+      <a id="download-button" class="download-button" href="https://github.com/r3tech-br/r3-suporte-remoto/releases" aria-disabled="true" tabindex="-1">Primeira versão em preparação</a>
+      <div id="download-meta" class="download-meta" role="status" aria-live="polite">O instalador R3 será liberado aqui após a validação da versão Windows.</div>
+      <a id="release-link" class="release-link" href="https://github.com/r3tech-br/r3-suporte-remoto/releases">Ver versões publicadas</a>
+    </section>
+  </main>
+
+  <section class="shell steps" aria-label="Como usar">
+    <div class="step"><span class="step-number">1</span><div><strong>Baixe o aplicativo</strong><p>Use o botão desta página quando a primeira versão estiver disponível.</p></div></div>
+    <div class="step"><span class="step-number">2</span><div><strong>Abra com orientação</strong><p>Inicie o aplicativo durante o atendimento combinado com a R3 Tech.</p></div></div>
+    <div class="step"><span class="step-number">3</span><div><strong>Autorize a conexão</strong><p>Compartilhe o código de acesso apenas com o profissional que está atendendo você.</p></div></div>
+  </section>
+
+  <footer>
+    <div class="shell">© R3 Tech · R3 Suporte Remoto é uma edição baseada no HopToDesk, distribuída sob AGPLv3. <a href="https://github.com/r3tech-br/r3-suporte-remoto">Código-fonte</a>.</div>
+  </footer>
+  <script>
+    (() => {
+      const api = "https://api.github.com/repos/r3tech-br/r3-suporte-remoto/releases/latest";
+      const button = document.getElementById("download-button");
+      const meta = document.getElementById("download-meta");
+      const releaseLink = document.getElementById("release-link");
+      fetch(api, { headers: { Accept: "application/vnd.github+json" } })
+        .then((response) => {
+          if (!response.ok) throw new Error("Nenhuma versão publicada");
+          return response.json();
+        })
+        .then((release) => {
+          const assets = Array.isArray(release.assets) ? release.assets : [];
+          const windowsAsset = assets.find((asset) => /\.exe$/i.test(asset.name));
+          if (!windowsAsset) throw new Error("Instalador Windows não encontrado");
+          button.href = windowsAsset.browser_download_url;
+          button.textContent = "Baixar R3 Suporte Remoto";
+          button.removeAttribute("aria-disabled");
+          button.removeAttribute("tabindex");
+          button.setAttribute("download", windowsAsset.name);
+          meta.textContent = `${release.name || release.tag_name} · Windows 64 bits · ${(windowsAsset.size / 1048576).toFixed(1)} MB`;
+          releaseLink.href = release.html_url;
+          releaseLink.textContent = "Ver notas e outros arquivos desta versão";
+        })
+        .catch(() => {
+          releaseLink.href = "https://github.com/r3tech-br/r3-suporte-remoto/releases";
+        });
+    })();
+  </script>
+</body>
+</html>
