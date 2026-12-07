@@ -3,6 +3,7 @@ name: Build R3 Suporte Remoto for Windows
 on:
   push:
     branches:
+      - main
       - branding/r3-suporte-remoto
     tags:
       - 'v*'
@@ -85,7 +86,7 @@ jobs:
           retention-days: 14
 
   publish-release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
     needs: windows-x64
     runs-on: ubuntu-latest
     permissions:
@@ -101,6 +102,7 @@ jobs:
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          name: R3 Suporte Remoto ${{ github.ref_name }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v1.0.{0}', github.run_number) }}
+          name: R3 Suporte Remoto ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v1.0.{0}', github.run_number) }}
           generate_release_notes: true
           files: dist/*
