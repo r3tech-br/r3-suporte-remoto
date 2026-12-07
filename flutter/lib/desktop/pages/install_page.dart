@@ -134,7 +134,10 @@ class _InstallPageBodyState extends State<_InstallPageBody>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(translate('Installation'),
+              Text(
+                  Get.locale?.languageCode == 'pt'
+                      ? 'Instalação do R3 Suporte Remoto'
+                      : '${translate('Installation')} - R3 Suporte Remoto',
                   style: Theme.of(context).textTheme.headlineMedium),
               Row(
                 children: [

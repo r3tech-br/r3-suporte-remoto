@@ -77,7 +77,7 @@ pub fn start(args: &mut [String]) {
     }
     #[cfg(windows)]
     allow_err!(wireui::set_options(wireui::RuntimeOptions::UxTheming(true)));
-    frame.set_title(&crate::get_app_name());
+    frame.set_title(hbb_common::brand::app_name().unwrap_or("HopToDesk"));
     #[cfg(target_os = "macos")]
     crate::platform::delegate::make_menubar(frame.get_host(), args.is_empty());
     #[cfg(windows)]
