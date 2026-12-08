@@ -113,11 +113,15 @@ pub fn make_tray() -> hbb_common::ResultType<()> {
                 translate("Remote support is off".to_owned()),
             )
         } else if count == 0 {
-            format!(
-                "{} {}",
-                crate::get_app_name(),
-                translate("Service is running".to_owned()),
-            )
+            if hbb_common::brand::app_name() == Some("R3 Suporte Remoto") {
+                translate("R3 Service is running".to_owned())
+            } else {
+                format!(
+                    "{} {}",
+                    crate::get_app_name(),
+                    translate("Service is running".to_owned()),
+                )
+            }
         } else {
             format!(
                 "{} - {}\n{}",
