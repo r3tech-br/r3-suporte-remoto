@@ -120,10 +120,12 @@ final appBarActions = [
 				        child: Column(
 				          mainAxisSize: MainAxisSize.min,
 				          children: [
-				            SvgPicture.asset(
-				              'assets/featured.svg',
+				            Image.asset(
+				              'assets/r3-logo-512.png',
 				              height: 100,
-				            ).paddingOnly(bottom: 10),
+				              width: 100,
+				              fit: BoxFit.contain,
+			            ).paddingOnly(bottom: 10),
 				            Text(
 				              translate('Chat sessions will show here.'),
 				              textAlign: TextAlign.center,
