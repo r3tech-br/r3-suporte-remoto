@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#061a33">
+  <meta name="description" content="Baixe o código-fonte e consulte a licença do R3 Suporte Remoto no site da R3 Tech.">
+  <title>Código-fonte e licença | R3 Suporte Remoto</title>
+  <style>
+    :root { color-scheme: dark; --navy:#061a33; --blue:#016ee4; --ink:#f4f8ff; --muted:#b7c6d9; --line:rgba(185,211,243,.18); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--ink); background:radial-gradient(ellipse at 82% 12%,rgba(1,110,228,.28),transparent 34rem),radial-gradient(ellipse at 10% 85%,rgba(3,78,160,.22),transparent 32rem),var(--navy); }
+    a { color:inherit; }
+    .shell { width:min(900px,calc(100% - 40px)); margin:auto; }
+    header { min-height:88px; display:flex; align-items:center; border-bottom:1px solid var(--line); }
+    .brand { display:inline-flex; align-items:center; gap:13px; text-decoration:none; }
+    .brand img { width:48px; height:48px; border-radius:14px; }
+    .brand strong { display:block; letter-spacing:.01em; font-size:1.02rem; }
+    .brand span { display:block; margin-top:2px; color:var(--muted); font-size:.78rem; }
+    main { padding:48px 0 76px; }
+    .back { display:inline-block; margin-bottom:34px; color:#a9d2ff; text-decoration-thickness:1px; text-underline-offset:4px; }
+    .eyebrow { display:inline-flex; align-items:center; gap:9px; color:#a9d2ff; font-weight:700; font-size:.83rem; letter-spacing:.11em; text-transform:uppercase; }
+    .eyebrow::before { content:""; width:24px; height:2px; background:var(--blue); }
+    h1 { margin:14px 0 12px; font-size:clamp(2.25rem,6vw,3.5rem); line-height:1.05; letter-spacing:-.045em; }
+    .intro { max-width:720px; margin:0 0 18px; color:var(--muted); font-size:1.05rem; line-height:1.65; }
+    .license-card,.source-card,.status { padding:22px 24px; border:1px solid var(--line); border-radius:18px; background:linear-gradient(155deg,rgba(16,48,84,.82),rgba(8,28,53,.88)); }
+    .license-card { margin:28px 0 34px; }
+    .license-card h2 { margin:0 0 8px; font-size:1.1rem; }
+    .license-card p { margin:0 0 16px; color:var(--muted); line-height:1.6; }
+    .sources { display:grid; gap:14px; }
+    .source-card { display:flex; justify-content:space-between; align-items:center; gap:20px; }
+    .source-card h2 { margin:0 0 5px; font-size:1.16rem; }
+    .source-card p { margin:0; color:var(--muted); font-size:.9rem; }
+    .download-button { display:inline-flex; justify-content:center; align-items:center; min-height:44px; padding:10px 16px; border:0; border-radius:10px; color:#fff; background:linear-gradient(110deg,var(--blue),#1688ff); font:inherit; font-weight:750; text-decoration:none; white-space:nowrap; }
+    .status { color:var(--muted); background:rgba(8,28,53,.7); line-height:1.6; }
+    footer { padding:22px 0 30px; border-top:1px solid var(--line); color:#92a7c0; font-size:.82rem; line-height:1.6; }
+    footer a { color:#b9d8fa; }
+    @media(max-width:600px) { .shell{width:min(100% - 32px,560px)} header{min-height:76px} main{padding:36px 0 54px} .back{margin-bottom:28px} .source-card{align-items:flex-start;flex-direction:column} }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after{scroll-behavior:auto!important;transition:none!important} }
+  </style>
+</head>
+<body>
+  <header><div class="shell"><a class="brand" href="index.html" aria-label="R3 Suporte Remoto"><img src="r3-logo-512.png" width="48" height="48" alt="Logo R3 Tech"><span><strong>R3 Suporte Remoto</strong><span>Atendimento técnico R3 Tech</span></span></a></div></header>
+  <main class="shell">
+    <a class="back" href="index.html">← Voltar para a página de download</a>
+    <div class="eyebrow">R3 Suporte Remoto</div>
+    <h1>Código-fonte e licença</h1>
+    <p class="intro">Aqui você encontra o código-fonte correspondente às versões distribuídas pela R3. Cada pacote inclui o código daquela versão e os avisos de licença.</p>
+    <section class="license-card" aria-labelledby="license-title">
+      <h2 id="license-title">Licença GNU AGPL versão 3</h2>
+      <p>O R3 Suporte Remoto é baseado no HopToDesk e distribuído sob a GNU Affero General Public License v3. A licença também acompanha cada pacote de código-fonte.</p>
+      <a class="download-button" href="codigo-fonte/AGPL-3.0.txt" download>Baixar licença AGPLv3</a>
+      <a href="codigo-fonte/SHA256SUMS.txt" style="margin-left:12px;color:#b9d8fa">Verificar hashes</a>
+    </section>
+    <section id="source-list" class="sources" aria-label="Código-fonte por versão" aria-live="polite" aria-busy="true"><div id="status" class="status" role="status">Carregando versões do código-fonte...</div></section>
+  </main>
+  <footer><div class="shell">© R3 Tech · R3 Suporte Remoto é uma edição baseada no HopToDesk, distribuída sob AGPLv3. <a href="versions.html">Versões e downloads</a>.</div></footer>
+  <script>
+    (() => {
+      const api = "https://api.github.com/repos/r3tech-br/r3-suporte-remoto/releases?per_page=100";
+      const container = document.getElementById("source-list");
+
+      async function renderRelease(release) {
+        if (!release.tag_name || !Array.isArray(release.assets) || !release.assets.some((asset) => /\.exe$/i.test(asset.name))) return null;
+        const path = `codigo-fonte/${encodeURIComponent(release.tag_name)}.zip`;
+        try {
+          const available = await fetch(path, { method: "HEAD", cache: "no-store" });
+          if (!available.ok) return null;
+        } catch { return null; }
+
+        const card = document.createElement("article");
+        card.className = "source-card";
+        const details = document.createElement("div");
+        const title = document.createElement("h2");
+        title.textContent = `Código-fonte · versão ${release.tag_name}`;
+        const date = document.createElement("p");
+        const published = release.published_at || release.created_at;
+        date.textContent = published
+          ? `Publicado em ${new Date(published).toLocaleDateString("pt-BR", { timeZone: "UTC" })} · licença AGPLv3 incluída`
+          : "Licença AGPLv3 incluída";
+        details.append(title, date);
+
+        const button = document.createElement("a");
+        button.className = "download-button";
+        button.href = path;
+        button.download = `R3-Suporte-Remoto-${release.tag_name}-Codigo-Fonte.zip`;
+        button.textContent = "Baixar código-fonte";
+        button.setAttribute("aria-label", `Baixar código-fonte da versão ${release.tag_name}`);
+        card.append(details, button);
+        return card;
+      }
+
+      fetch(api, { headers: { Accept: "application/vnd.github+json" } })
+        .then((response) => { if (!response.ok) throw new Error("Não foi possível carregar versões"); return response.json(); })
+        .then(async (releases) => {
+          const cards = await Promise.all((Array.isArray(releases) ? releases : [])
+            .filter((release) => !release.draft)
+            .sort((a,b) => new Date(b.published_at || b.created_at) - new Date(a.published_at || a.created_at))
+            .map(renderRelease));
+          const available = cards.filter(Boolean);
+          container.replaceChildren();
+          if (!available.length) {
+            const empty = document.createElement("div");
+            empty.className = "status";
+            empty.textContent = "Os pacotes de código-fonte serão disponibilizados nesta página junto com cada versão.";
+            container.append(empty);
+          } else container.append(...available);
+          container.setAttribute("aria-busy", "false");
+        })
+        .catch(() => {
+          const status = document.getElementById("status");
+          status.textContent = "Não foi possível carregar a lista agora. A licença e os pacotes disponíveis continuam acessíveis.";
+          container.setAttribute("aria-busy", "false");
+        });
+    })();
+  </script>
+</body>
+</html>
