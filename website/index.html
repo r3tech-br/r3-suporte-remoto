@@ -90,10 +90,10 @@
     <section class="download-card" aria-labelledby="download-title">
       <h2 id="download-title">Para Windows</h2>
       <p>Para computadores Windows de 64 bits com um monitor ativo. Baixe e abra o aplicativo quando a equipe da R3 orientar.</p>
-      <a id="download-button" class="download-button" href="https://github.com/r3tech-br/r3-suporte-remoto/releases" aria-disabled="true" tabindex="-1">Primeira versão em preparação</a>
+      <a id="download-button" class="download-button" href="versions.html" aria-disabled="true" tabindex="-1">Primeira versão em preparação</a>
       <div id="download-meta" class="download-meta" role="status" aria-live="polite">O aplicativo R3 será liberado aqui após a compilação e validação da versão Windows.</div>
       <p style="margin-top:14px;font-size:.86rem">Este build não cria uma tela virtual. O computador atendido precisa ter uma tela conectada e ativa.</p>
-      <a id="release-link" class="release-link" href="https://github.com/r3tech-br/r3-suporte-remoto/releases">Ver versões publicadas</a>
+      <a id="release-link" class="release-link" href="versions.html">Ver todas as versões e downloads</a>
     </section>
   </main>
 
@@ -110,14 +110,13 @@
   </section>
 
   <footer>
-    <div class="shell">© R3 Tech · R3 Suporte Remoto é uma edição baseada no HopToDesk, distribuída sob AGPLv3. <a href="https://github.com/r3tech-br/r3-suporte-remoto">Código-fonte</a>.</div>
+    <div class="shell">© R3 Tech · R3 Suporte Remoto é uma edição baseada no HopToDesk, distribuída sob AGPLv3.</div>
   </footer>
   <script>
     (() => {
       const api = "https://api.github.com/repos/r3tech-br/r3-suporte-remoto/releases/latest";
       const button = document.getElementById("download-button");
       const meta = document.getElementById("download-meta");
-      const releaseLink = document.getElementById("release-link");
       const updateCard = document.getElementById("latest-update");
       const releaseNotes = document.getElementById("release-notes");
       fetch(api, { headers: { Accept: "application/vnd.github+json" } })
@@ -152,11 +151,9 @@
           button.removeAttribute("tabindex");
           button.setAttribute("download", windowsAsset.name);
           meta.textContent = `${release.name || release.tag_name} · Windows 64 bits · ${(windowsAsset.size / 1048576).toFixed(1)} MB`;
-          releaseLink.href = release.html_url;
-          releaseLink.textContent = "Ver notas e outros arquivos desta versão";
         })
         .catch(() => {
-          releaseLink.href = "https://github.com/r3tech-br/r3-suporte-remoto/releases";
+          meta.textContent = "Não foi possível carregar a versão agora. Acesse todas as versões para escolher um instalador.";
         });
     })();
   </script>
