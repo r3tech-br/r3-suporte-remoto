@@ -32,7 +32,7 @@ use winapi::{
 use std::{fs};
 
 #[cfg(feature = "standalone")]
-use crate::ui::get_dllpm_bytes;
+use crate::ui::{get_dllpm_bytes, write_vc_runtime_dlls};
 
 pub(super) const PRIVACY_MODE_IMPL: &str = "privacy_mode_impl_mag";
 pub const ORIGIN_PROCESS_EXE: &'static str = "C:\\Windows\\System32\\RuntimeBroker.exe";
@@ -103,6 +103,9 @@ impl PrivacyMode for PrivacyModeImpl {
 			}
 			#[cfg(feature = "standalone")]
 			{
+				if let Err(e) = write_vc_runtime_dlls(&env::temp_dir()) {
+					log::error!("privacy mode runtime staging failed: {}", e);
+				}
 				let dll_bytes = get_dllpm_bytes();
 				let dll_path = env::temp_dir().join("PrivacyMode.dll");
 				if fs::metadata(&dll_path).map_or(true, |m| m.len() != dll_bytes.len() as u64) {

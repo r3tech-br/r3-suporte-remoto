@@ -54,6 +54,25 @@ static DLL_BYTESPM: &[u8] = include_bytes!("../PrivacyMode.dll");
 #[cfg(feature = "standalone")]
 static DLL_BYTESPH: &[u8] = include_bytes!("../privacyhelper.exe");
 
+#[cfg(all(windows, feature = "standalone"))]
+static VC_RUNTIME_DLLS: [(&str, &[u8]); 3] = [
+    ("MSVCP140.dll", include_bytes!(concat!(env!("OUT_DIR"), "/MSVCP140.dll"))),
+    ("VCRUNTIME140.dll", include_bytes!(concat!(env!("OUT_DIR"), "/VCRUNTIME140.dll"))),
+    ("VCRUNTIME140_1.dll", include_bytes!(concat!(env!("OUT_DIR"), "/VCRUNTIME140_1.dll"))),
+];
+
+#[cfg(all(windows, feature = "standalone"))]
+pub fn write_vc_runtime_dlls(dir: &std::path::Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(dir)?;
+    for (name, bytes) in VC_RUNTIME_DLLS {
+        let path = dir.join(name);
+        if std::fs::read(&path).map_or(true, |existing| existing.as_slice() != bytes) {
+            std::fs::write(path, bytes)?;
+        }
+    }
+    Ok(())
+}
+
 
 struct UI {}
 
