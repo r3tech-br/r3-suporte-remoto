@@ -16,7 +16,15 @@ const app = express();
 const port = Number(process.env.PORT || 3000);
 const sessionSecret = process.env.SESSION_SECRET || "";
 const cookieName = "r3_dashboard_session";
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const pool = new Pool({
+  host: process.env.PGHOST || "127.0.0.1",
+  port: Number(process.env.PGPORT || 5432),
+  database: process.env.PGDATABASE || "r3_dashboard",
+  user: process.env.PGUSER || "r3_dashboard",
+  password: process.env.PGPASSWORD || "",
+  max: 10,
+  idleTimeoutMillis: 30000,
+});
 
 if (sessionSecret.length < 32) {
   throw new Error("SESSION_SECRET precisa ter pelo menos 32 caracteres.");
@@ -31,7 +39,7 @@ app.use(express.static(path.join(__dirname, "../public"), { index: "index.html" 
 
 const sha256 = (value) => crypto.createHash("sha256").update(String(value)).digest("hex");
 const clean = (value, max = 500) => String(value ?? "").trim().slice(0, max);
-const formValue = (req, key) => clean(req.body?.[key] ?? req.query?.[key] ?? "");
+const formValue = (req, key, max = 500) => clean(req.body?.[key] ?? req.query?.[key] ?? "", max);
 const ok = (res, data = {}) => res.json({ success: true, ...data });
 const fail = (res, error, status = 400, code) =>
   res.status(status).json({ success: false, error, ...(code ? { code } : {}) });
@@ -86,6 +94,7 @@ function authenticate(req, res, next) {
 }
 
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });
+const compatibilityApiLimiter = rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: true, legacyHeaders: false });
 
 app.get("/healthz", async (_req, res) => {
   try {
@@ -213,7 +222,7 @@ app.patch("/api/tickets/:id", authenticate, async (req, res) => {
   return ok(res, { ticket: result.rows[0] });
 });
 
-app.all("/api", async (req, res) => {
+app.all("/api", compatibilityApiLimiter, async (req, res) => {
   try {
     const action = clean(req.query.action, 80);
     if (action === "validateInvite" && req.method === "GET") {
@@ -254,7 +263,7 @@ app.all("/api", async (req, res) => {
         let deviceKey = formValue(req, "device_key");
         if (!deviceKey) deviceKey = crypto.randomBytes(32).toString("base64url");
         await client.query(
-          "INSERT INTO devices (account_id, device_id, device_name, computer_name, os, mac_address, device_key_hash, status, last_seen) VALUES ($1, $2, $3, $4, $5, $6, $7, 'online', now()) ON CONFLICT (account_id, device_id) DO UPDATE SET device_name = EXCLUDED.device_name, computer_name = EXCLUDED.computer_name, os = EXCLUDED.os, mac_address = EXCLUDED.mac_address, device_key_hash = EXCLUDED.device_key_hash, status = 'online', last_seen = now(), updated_at = now()",
+          "INSERT INTO devices (account_id, device_id, device_name, computer_name, os, mac_address, device_key_hash, status, last_seen) VALUES ($1, $2, $3, $4, $5, $6, $7, 'offline', NULL) ON CONFLICT (account_id, device_id) DO UPDATE SET device_name = EXCLUDED.device_name, computer_name = EXCLUDED.computer_name, os = EXCLUDED.os, mac_address = EXCLUDED.mac_address, device_key_hash = EXCLUDED.device_key_hash, status = 'offline', last_seen = NULL, updated_at = now()",
           [row.account_id, deviceId, formValue(req, "device_name", 120), formValue(req, "computer_name", 120), formValue(req, "os", 80), formValue(req, "mac_address", 80), sha256(deviceKey)]
         );
         if (!existing.rowCount) await client.query("UPDATE invites SET uses = uses + 1 WHERE id = $1", [row.id]);
@@ -271,9 +280,8 @@ app.all("/api", async (req, res) => {
     if (action === "submitTicket" && req.method === "POST") {
       const accountId = formValue(req, "dashboard_user_id");
       const deviceId = formValue(req, "device_id");
-      const key = formValue(req, "device_key");
-      const device = await pool.query("SELECT device_name FROM devices WHERE account_id = $1 AND device_id = $2 AND device_key_hash = $3", [accountId, deviceId, sha256(key)]);
-      if (!device.rowCount) return fail(res, "Dispositivo não autorizado.", 403);
+      const device = await pool.query("SELECT device_name FROM devices WHERE account_id = $1 AND device_id = $2", [accountId, deviceId]);
+      if (!device.rowCount) return fail(res, "Dispositivo não vinculado à conta.", 403);
       const subject = formValue(req, "subject", 200);
       const description = formValue(req, "description", 8000);
       if (!subject || !description) return fail(res, "Assunto e descrição são obrigatórios.");
