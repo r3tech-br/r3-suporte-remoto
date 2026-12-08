@@ -40,6 +40,17 @@ Esse painel web é um sistema separado do aplicativo cliente. O repositório do 
 
 Referência pública de funcionalidades: [documentação do HopToDesk Dashboard](https://www.hoptodesk.com/docs) e [página do produto](https://www.hoptodesk.com/dashboard). A lista definitiva de funções R3 deve ser validada com o fluxo operacional da empresa.
 
+## Integração encontrada no cliente
+
+A versão atual do cliente abre conexão HTTP e Socket.IO com `dashboard.hoptodesk.com`. As operações HTTP encontradas em `src/dashboard.rs` incluem:
+
+- convite e vínculo do dispositivo: `validateInvite`, `getShareInvite`, `registerDevice`, `getNetworkSettingsByInvite`;
+- acesso fácil: `checkEasyAccess`, `verifyEasyAccess`;
+- chamados e conversa: `submitTicket`, `getMyTickets`, `getCustomerConversation`, `getAttachments`, `addCustomerReply`, `customerUploadAttachment`;
+- suporte e identidade visual: `uploadSupportLogs`, `getBranding`, `avatarMintToken`.
+
+Essa lista descreve apenas os fluxos que o cliente atual conhece. Relatórios, gerenciamento de equipes e demais funções web precisam ser especificados e implementados no servidor R3; não são fornecidos por esse repositório.
+
 ## Critérios de conclusão
 
 1. Instalar uma versão nova e confirmar todos os nomes, ícones e links R3 no aplicativo e no Windows.
