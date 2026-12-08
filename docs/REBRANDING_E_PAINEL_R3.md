@@ -20,6 +20,18 @@ O repositório já contém um mecanismo de marca em `branding/brand.json` e `lib
 
 Antes de mudar `internal_name`, implementar e revisar a atualização de instalações existentes: serviço, pasta, atalhos, chaves de desinstalação, configurações e dados do usuário. A migração deve evitar uma segunda instalação e preservar a conexão e as configurações atuais. Conferir também os recursos Flutter, a janela Sobre e a imagem usada na lista vazia; a substituição de recursos do mecanismo de marca pode não cobrir essas telas Flutter.
 
+## Situação da implementação em 08/12/2026
+
+Na PR #7, em revisão:
+- Nome público retornado ao Flutter: R3 Suporte Remoto.
+- Pasta padrão das novas instalações Windows: `C:\\Program Files\\R3 Suporte Remoto`.
+- Atalhos, pasta do menu Iniciar e registro de Aplicativos instalados usam o nome R3.
+- Serviço, executável, protocolo e dados internos continuam usando a identidade interna HopToDesk para preservar atualizações existentes.
+- A janela Sobre usa a página da R3 e copyright R3 Tech.
+- Ilustração de estado vazio substituída pela marca R3.
+
+Limitação conhecida: instalações que já tinham uma pasta registrada como `C:\\Program Files\\HopToDesk` continuam atualizando nessa pasta. Migrar arquivos e serviço sem interromper conexões exige um fluxo de atualização próprio; ainda não foi implementado nem validado.
+
 ## Painel próprio da R3
 
 O item **Painel** deve abrir um endereço R3 e apresentar o nome e a identidade R3. O produto esperado deve oferecer as funções do painel HopToDesk que forem adotadas pela R3, incluindo gestão de dispositivos, equipes e acesso remoto, organização de clientes/grupos, chamados de suporte e relatórios.
