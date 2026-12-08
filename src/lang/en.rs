@@ -6,6 +6,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("ticket_status_resolved", "Resolved"),
         ("ticket_status_closed", "Closed"),
         ("ticket_status_waiting", "Waiting for your reply"),
+        ("R3 Service is running", "R3 Remote Support Service is running"),
         ("desk_tip", "Your desktop can be accessed with this ID and password."),
         ("connecting_status", "Connecting to the HopToDesk network..."),
 		("connecting_status_short", "Connecting..."),
