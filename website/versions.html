@@ -52,6 +52,7 @@
     .download-button { display: inline-flex; justify-content: center; align-items: center; min-height: 46px; padding: 11px 18px; border: 0; border-radius: 10px; color: #fff; background: linear-gradient(110deg, var(--blue), #1688ff); font: inherit; font-weight: 750; text-decoration: none; transition: filter .15s ease, transform .15s ease; }
     .download-button:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .download-meta { color: var(--muted); font-size: .86rem; }
+    .download-button.source-button { color: #d6e9ff; background: transparent; border: 1px solid rgba(88, 169, 255, .45); }
     .status { padding: 22px 24px; border: 1px solid var(--line); border-radius: 16px; color: var(--muted); background: rgba(8, 28, 53, .7); line-height: 1.6; }
     .retry { display: inline-block; margin-top: 8px; color: #a9d2ff; }
     footer { padding: 22px 0 30px; border-top: 1px solid var(--line); color: #92a7c0; font-size: .82rem; line-height: 1.6; }
@@ -82,6 +83,7 @@
     <div class="eyebrow">R3 Suporte Remoto</div>
     <h1>Versões e downloads</h1>
     <p class="intro">Escolha a versão que deseja instalar. Cada versão mostra as mudanças realizadas e oferece o instalador correspondente para Windows.</p>
+    <p class="intro">O código-fonte correspondente a cada versão também pode ser baixado por aqui. <a href="codigo-fonte/AGPL-3.0.txt">Consultar a licença AGPLv3</a>.</p>
     <div id="versions" class="versions" aria-live="polite" aria-busy="true">
       <div id="status" class="status" role="status">Carregando versões...</div>
     </div>
@@ -164,10 +166,17 @@
         button.textContent = "Baixar esta versão";
         button.setAttribute("aria-label", `Baixar R3 Suporte Remoto ${release.tag_name || release.name}`);
 
+        const sourceButton = document.createElement("a");
+        sourceButton.className = "download-button source-button";
+        sourceButton.href = `codigo-fonte/${encodeURIComponent(release.tag_name)}.zip`;
+        sourceButton.download = `R3-Suporte-Remoto-${release.tag_name}-Codigo-Fonte.zip`;
+        sourceButton.textContent = "Baixar código-fonte";
+        sourceButton.setAttribute("aria-label", `Baixar código-fonte do R3 Suporte Remoto ${release.tag_name}`);
+
         const meta = document.createElement("span");
         meta.className = "download-meta";
         meta.textContent = `Windows 64 bits · ${(installer.size / 1048576).toFixed(1)} MB`;
-        download.append(button, meta);
+        download.append(button, sourceButton, meta);
         card.append(download);
 
         return card;
