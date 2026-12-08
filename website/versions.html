@@ -90,7 +90,7 @@
   </main>
 
   <footer>
-    <div class="shell">© R3 Tech · R3 Suporte Remoto é uma edição baseada no HopToDesk, distribuída sob AGPLv3.</div>
+    <div class="shell">© R3 Tech · R3 Suporte Remoto é uma edição baseada no HopToDesk, distribuída sob AGPLv3. <a href="codigo-fonte.html">Código-fonte e licença</a>.</div>
   </footer>
 
   <script>
@@ -112,7 +112,7 @@
           .filter((line) => line && !/^new contributors?\b/i.test(line) && !/made their first contribution/i.test(line));
       }
 
-      function renderRelease(release) {
+      async function renderRelease(release) {
         const assets = Array.isArray(release.assets) ? release.assets : [];
         const installer = assets.find((asset) => /\.exe$/i.test(asset.name));
         if (!installer) return null;
@@ -176,7 +176,10 @@
         const meta = document.createElement("span");
         meta.className = "download-meta";
         meta.textContent = `Windows 64 bits · ${(installer.size / 1048576).toFixed(1)} MB`;
-        download.append(button, sourceButton, meta);
+        download.append(button, meta);
+        fetch(sourceButton.href, { method: "HEAD", cache: "no-store" })
+          .then((response) => { if (response.ok) download.insertBefore(sourceButton, meta); })
+          .catch(() => {});
         card.append(download);
 
         return card;
@@ -187,11 +190,11 @@
           if (!response.ok) throw new Error("Não foi possível carregar as versões");
           return response.json();
         })
-        .then((releases) => {
-          const cards = (Array.isArray(releases) ? releases : [])
+        .then(async (releases) => {
+          const cards = (await Promise.all((Array.isArray(releases) ? releases : [])
             .filter((release) => !release.draft)
             .sort((a, b) => new Date(b.published_at || b.created_at) - new Date(a.published_at || a.created_at))
-            .map(renderRelease)
+            .map(renderRelease)))
             .filter(Boolean);
 
           container.replaceChildren();
