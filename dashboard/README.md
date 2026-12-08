@@ -16,7 +16,7 @@ Aplicação web independente para administrar dispositivos vinculados ao R3 Supo
 
 ## Compatibilidade do cliente
 
-O servidor implementa as ações usadas por esta árvore de código para convites, registro, status em tempo real, Easy Access, dados de contato, chamados, conversas, anexos e envio de logs. O cliente foi ajustado para enviar a chave do dispositivo ao abrir um chamado. Os anexos do cliente usam o formato HTDE antes do armazenamento; a tela administrativa remove esse invólucro ao entregar o arquivo ao operador.
+O servidor implementa as ações usadas por esta árvore de código para convites, registro, status em tempo real, Easy Access, dados de contato, chamados, conversas, anexos e envio de logs. O cliente foi ajustado para enviar a chave do dispositivo ao abrir um chamado. Os anexos enviados pelo cliente usam o formato HTDE antes do armazenamento. Para o app nativo, a API devolve os campos `is_customer`/`message`, `id`/`title` e links assinados de download com validade de 10 minutos; para o painel web, o servidor remove o invólucro ao entregar o arquivo ao operador.
 
 A API mantém respostas compatíveis com o formato usado pelo cliente R3 nesta revisão. Antes de associar builds distribuídos, validar uma instalação limpa, atualização sobre a versão instalada e cada ação do painel em uma rede de homologação.
 
@@ -45,4 +45,4 @@ O container publica a porta somente em loopback. A exposição deve ocorrer por 
 - Em homologação: login, convites, vínculo de computador, status online/offline, edição de grupo, chamados, respostas, nota interna, anexos, Easy Access e reinicialização do container.
 - Confirmar que cliente antigo e o build novo se comportam como esperado; versões antigas que não enviam chave do dispositivo não podem ser usadas para abrir chamados depois da exigência de autenticação.
 
-Nenhuma URL de produção do cliente deve ser configurada até concluir essas verificações e aprovar o deploy.
+A URL do cliente já está configurada para o domínio R3 nesta revisão, mas não deve ser distribuída até o painel estar implantado e todas essas verificações serem concluídas.
