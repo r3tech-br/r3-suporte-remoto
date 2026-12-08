@@ -145,7 +145,7 @@
             releaseNotes.append(item);
           }
           updateCard.hidden = changes.length === 0;
-          button.href = windowsAsset.browser_download_url;
+          button.href = `downloads/${encodeURIComponent(release.tag_name)}/${encodeURIComponent(windowsAsset.name)}`;
           button.textContent = "Baixar R3 Suporte Remoto";
           button.removeAttribute("aria-disabled");
           button.removeAttribute("tabindex");
