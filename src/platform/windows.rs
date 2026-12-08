@@ -1488,7 +1488,10 @@ fn get_default_install_path() -> String {
             pf = tmp;
         }
     }
-    format!("{}\\{}", pf, crate::get_app_name())
+    let app_name = hbb_common::brand::app_name()
+        .map(str::to_owned)
+        .unwrap_or_else(crate::get_app_name);
+    format!("{}\\{}", pf, app_name)
 }
 
 pub fn check_update_broker_process() -> ResultType<()> {
@@ -1713,8 +1716,10 @@ fn owns_install_dir(path: &str) -> bool {
     Path::new(path.trim_end_matches('\\'))
         .file_name()
         .map_or(false, |name| {
-            name.to_string_lossy()
-                .eq_ignore_ascii_case(&crate::get_app_name())
+            let name = name.to_string_lossy();
+            name.eq_ignore_ascii_case(&crate::get_app_name())
+                || hbb_common::brand::app_name()
+                    .map_or(false, |brand_name| name.eq_ignore_ascii_case(brand_name))
         })
 }
 
@@ -1907,11 +1912,12 @@ fn write_uninstall_reg(
     let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
     let (key, _) = hklm.create_subkey(&subkey_to_path(subkey))?;
     key.set_value("DisplayIcon", &exe.to_string())?;
-    key.set_value("DisplayName", &app_name.to_string())?;
+    let display_name = hbb_common::brand::app_name().unwrap_or(app_name);
+    key.set_value("DisplayName", &display_name.to_string())?;
     key.set_value("DisplayVersion", &version.to_string())?;
     key.set_value("Version", &version.to_string())?;
     key.set_value("InstallLocation", &install_path.to_string())?;
-    key.set_value("Publisher", &app_name.to_string())?;
+    key.set_value("Publisher", &"R3 Tech".to_string())?;
     key.set_value("VersionMajor", &version_major)?;
     key.set_value("VersionMinor", &version_minor)?;
     key.set_value("VersionBuild", &version_build)?;
