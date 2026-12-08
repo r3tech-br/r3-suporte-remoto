@@ -21,6 +21,7 @@ const io = new SocketServer(httpServer, { path: "/socket.io", maxHttpBufferSize:
 const port = Number(process.env.PORT || 3000);
 const sessionSecret = process.env.SESSION_SECRET || "";
 const cookieName = "r3_dashboard_session";
+const publicBaseUrl = (process.env.PUBLIC_BASE_URL || "http://127.0.0.1:3098").replace(/\/+$/, "");
 const pool = new Pool({
   host: process.env.PGHOST || "127.0.0.1",
   port: Number(process.env.PGPORT || 5432),
@@ -414,6 +415,27 @@ app.get("/api/tickets/:id/attachments/:attachmentId", authenticate, async (req, 
   return res.send(decryptClientAttachment(row.contents, row.account_id));
 });
 
+app.get("/api/customer-attachments/:token", async (req, res) => {
+  try {
+    const claims = jwt.verify(req.params.token, sessionSecret, {
+      issuer: "r3-suporte-remoto-dashboard",
+      audience: "r3-ticket-attachment",
+    });
+    const result = await pool.query(
+      "SELECT file_name, contents, account_id FROM ticket_attachments WHERE account_id = $1 AND ticket_id = $2 AND id = $3",
+      [claims.accountId, claims.ticketId, claims.attachmentId]
+    );
+    if (!result.rowCount) return fail(res, "Anexo não encontrado ou link expirado.", 404);
+    res.setHeader("Content-Type", "application/octet-stream");
+    res.setHeader("Content-Disposition", `attachment; filename*=UTF-8''${encodeURIComponent(result.rows[0].file_name)}`);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Cache-Control", "private, no-store");
+    return res.send(decryptClientAttachment(result.rows[0].contents, result.rows[0].account_id));
+  } catch {
+    return fail(res, "Link do anexo expirado ou inválido.", 401);
+  }
+});
+
 app.get("/api/tickets/:id/attachments", authenticate, async (req, res) => {
   const result = await pool.query(
     "SELECT id, file_name, content_type, octet_length(contents)::int AS size, created_at FROM ticket_attachments WHERE account_id = $1 AND ticket_id = $2 ORDER BY created_at",
@@ -596,7 +618,7 @@ app.all("/api", (req, res, next) => {
       const device = await deviceByKey(formValue(req, "device_id"), formValue(req, "device_key"));
       if (!device) return fail(res, "Dispositivo não autorizado.", 403, "device_key_invalid");
       const result = await pool.query(
-        "SELECT m.id, m.author_kind, m.author_name, m.body, m.created_at FROM ticket_messages m JOIN tickets t ON t.id = m.ticket_id AND t.account_id = m.account_id WHERE t.account_id = $1 AND t.device_id = $2 AND t.id = $3 AND m.internal = false ORDER BY m.created_at",
+        "SELECT m.id, m.author_kind, m.author_name, m.body, m.body AS message, CASE WHEN m.author_kind = 'customer' THEN 1 ELSE 0 END AS is_customer, m.created_at FROM ticket_messages m JOIN tickets t ON t.id = m.ticket_id AND t.account_id = m.account_id WHERE t.account_id = $1 AND t.device_id = $2 AND t.id = $3 AND m.internal = false ORDER BY m.created_at",
         [device.account_id, device.device_id, Number(formValue(req, "ticket_id"))]
       );
       return ok(res, { messages: result.rows });
@@ -612,7 +634,25 @@ app.all("/api", (req, res, next) => {
         "SELECT id, file_name, content_type, octet_length(contents)::int AS size, created_at FROM ticket_attachments WHERE account_id = $1 AND ticket_id = $2 ORDER BY created_at",
         [device.account_id, ticketId]
       );
-      return ok(res, { attachments: result.rows });
+      const attachments = result.rows.map((file) => {
+        const token = jwt.sign({
+          accountId: device.account_id,
+          deviceId: device.device_id,
+          ticketId,
+          attachmentId: file.id,
+        }, sessionSecret, {
+          expiresIn: "10m",
+          issuer: "r3-suporte-remoto-dashboard",
+          audience: "r3-ticket-attachment",
+        });
+        return {
+          file_name: file.file_name,
+          file_size: Math.max(0, file.size - 4),
+          download_url: publicBaseUrl + "/api/customer-attachments/" + token,
+          created_at: file.created_at,
+        };
+      });
+      return ok(res, { attachments });
     }
 
     if (action === "addCustomerReply" && req.method === "POST") {
@@ -706,7 +746,7 @@ app.all("/api", (req, res, next) => {
       const device = await pool.query("SELECT 1 FROM devices WHERE account_id = $1 AND device_id = $2 AND device_key_hash = $3", [accountId, deviceId, sha256(formValue(req, "device_key"))]);
       if (!device.rowCount) return fail(res, "Dispositivo não autorizado.", 403);
       const tickets = await pool.query(
-        "SELECT id AS ticket_id, id AS ticket_number, subject, description, priority, status, created_at, updated_at FROM tickets WHERE account_id = $1 AND device_id = $2 ORDER BY created_at DESC LIMIT 100",
+        "SELECT id, id AS ticket_id, id AS ticket_number, subject AS title, subject, description, priority, status, created_at, updated_at FROM tickets WHERE account_id = $1 AND device_id = $2 ORDER BY created_at DESC LIMIT 100",
         [accountId, deviceId]
       );
       return ok(res, { tickets: tickets.rows });
