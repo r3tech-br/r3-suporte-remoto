@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#061a33">
+  <meta name="description" content="Consulte as versões do R3 Suporte Remoto, veja o que mudou e escolha qual instalador baixar.">
+  <title>Versões e downloads | R3 Suporte Remoto</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --navy: #061a33;
+      --blue: #016ee4;
+      --ink: #f4f8ff;
+      --muted: #b7c6d9;
+      --line: rgba(185, 211, 243, .18);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 82% 12%, rgba(1, 110, 228, .28), transparent 34rem),
+        radial-gradient(ellipse at 10% 85%, rgba(3, 78, 160, .22), transparent 32rem),
+        var(--navy);
+    }
+    a { color: inherit; }
+    .shell { width: min(900px, calc(100% - 40px)); margin: auto; }
+    header { min-height: 88px; display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+    .brand { display: inline-flex; align-items: center; gap: 13px; text-decoration: none; }
+    .brand img { width: 48px; height: 48px; border-radius: 14px; }
+    .brand strong { display: block; letter-spacing: .01em; font-size: 1.02rem; }
+    .brand span { display: block; margin-top: 2px; color: var(--muted); font-size: .78rem; }
+    main { padding: 48px 0 76px; }
+    .back { display: inline-block; margin-bottom: 34px; color: #a9d2ff; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: #a9d2ff; font-weight: 700; font-size: .83rem; letter-spacing: .11em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 24px; height: 2px; background: var(--blue); }
+    h1 { margin: 14px 0 12px; font-size: clamp(2.25rem, 6vw, 3.5rem); line-height: 1.05; letter-spacing: -.045em; }
+    .intro { max-width: 680px; margin: 0 0 34px; color: var(--muted); font-size: 1.05rem; line-height: 1.65; }
+    .versions { display: grid; gap: 18px; }
+    .version-card { padding: 24px 26px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(155deg, rgba(16, 48, 84, .82), rgba(8, 28, 53, .88)); box-shadow: 0 18px 48px rgba(0, 0, 0, .15); }
+    .version-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+    .version-heading h2 { margin: 0; font-size: 1.42rem; }
+    .version-date { color: var(--muted); font-size: .88rem; white-space: nowrap; }
+    .changes-title { margin: 20px 0 8px; font-size: .98rem; }
+    .changes { margin: 0; padding-left: 21px; color: var(--muted); line-height: 1.65; }
+    .changes li + li { margin-top: 5px; }
+    .no-changes { margin: 20px 0 0; color: var(--muted); line-height: 1.6; }
+    .download-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 22px; }
+    .download-button { display: inline-flex; justify-content: center; align-items: center; min-height: 46px; padding: 11px 18px; border: 0; border-radius: 10px; color: #fff; background: linear-gradient(110deg, var(--blue), #1688ff); font: inherit; font-weight: 750; text-decoration: none; transition: filter .15s ease, transform .15s ease; }
+    .download-button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .download-meta { color: var(--muted); font-size: .86rem; }
+    .status { padding: 22px 24px; border: 1px solid var(--line); border-radius: 16px; color: var(--muted); background: rgba(8, 28, 53, .7); line-height: 1.6; }
+    .retry { display: inline-block; margin-top: 8px; color: #a9d2ff; }
+    footer { padding: 22px 0 30px; border-top: 1px solid var(--line); color: #92a7c0; font-size: .82rem; line-height: 1.6; }
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 32px, 560px); }
+      header { min-height: 76px; }
+      main { padding: 36px 0 54px; }
+      .back { margin-bottom: 28px; }
+      .version-card { padding: 20px; }
+      .version-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
+      .version-heading h2 { font-size: 1.25rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell">
+      <a class="brand" href="index.html" aria-label="R3 Suporte Remoto">
+        <img src="r3-logo-512.png" width="48" height="48" alt="Logo R3 Tech">
+        <span><strong>R3 Suporte Remoto</strong><span>Atendimento técnico R3 Tech</span></span>
+      </a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <a class="back" href="index.html">← Voltar para a página de download</a>
+    <div class="eyebrow">R3 Suporte Remoto</div>
+    <h1>Versões e downloads</h1>
+    <p class="intro">Escolha a versão que deseja instalar. Cada versão mostra as mudanças realizadas e oferece o instalador correspondente para Windows.</p>
+    <div id="versions" class="versions" aria-live="polite" aria-busy="true">
+      <div id="status" class="status" role="status">Carregando versões...</div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="shell">© R3 Tech · R3 Suporte Remoto é uma edição baseada no HopToDesk, distribuída sob AGPLv3.</div>
+  </footer>
+
+  <script>
+    (() => {
+      const api = "https://api.github.com/repos/r3tech-br/r3-suporte-remoto/releases?per_page=100";
+      const container = document.getElementById("versions");
+
+      function changesFrom(body) {
+        return String(body || "")
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter((line) => /^[-*]\s+/.test(line))
+          .map((line) => line
+            .replace(/^[-*]\s+/, "")
+            .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+            .replace(/\s+by\s+@?[\w-]+\s+in\s+(?:#\d+|https?:\/\/\S+)\.?$/i, "")
+            .replace(/^#\d+\s*/, "")
+            .trim())
+          .filter((line) => line && !/^new contributors?\b/i.test(line) && !/made their first contribution/i.test(line));
+      }
+
+      function renderRelease(release) {
+        const assets = Array.isArray(release.assets) ? release.assets : [];
+        const installer = assets.find((asset) => /\.exe$/i.test(asset.name));
+        if (!installer) return null;
+
+        const card = document.createElement("article");
+        card.className = "version-card";
+
+        const heading = document.createElement("div");
+        heading.className = "version-heading";
+
+        const title = document.createElement("h2");
+        title.textContent = `Versão ${release.tag_name || release.name || "sem número"}`;
+
+        const date = document.createElement("time");
+        date.className = "version-date";
+        const published = release.published_at || release.created_at;
+        if (published) {
+          date.dateTime = published;
+          date.textContent = new Date(published).toLocaleDateString("pt-BR", { timeZone: "UTC" });
+        }
+
+        heading.append(title, date);
+        card.append(heading);
+
+        const changes = changesFrom(release.body);
+        if (changes.length) {
+          const changesTitle = document.createElement("h3");
+          changesTitle.className = "changes-title";
+          changesTitle.textContent = "O que mudou";
+          const list = document.createElement("ul");
+          list.className = "changes";
+          for (const change of changes) {
+            const item = document.createElement("li");
+            item.textContent = change;
+            list.append(item);
+          }
+          card.append(changesTitle, list);
+        } else {
+          const note = document.createElement("p");
+          note.className = "no-changes";
+          note.textContent = "As notas desta versão não foram informadas.";
+          card.append(note);
+        }
+
+        const download = document.createElement("div");
+        download.className = "download-row";
+        const button = document.createElement("a");
+        button.className = "download-button";
+        button.href = installer.browser_download_url;
+        button.download = installer.name;
+        button.textContent = "Baixar esta versão";
+        button.setAttribute("aria-label", `Baixar R3 Suporte Remoto ${release.tag_name || release.name}`);
+
+        const meta = document.createElement("span");
+        meta.className = "download-meta";
+        meta.textContent = `Windows 64 bits · ${(installer.size / 1048576).toFixed(1)} MB`;
+        download.append(button, meta);
+        card.append(download);
+
+        return card;
+      }
+
+      fetch(api, { headers: { Accept: "application/vnd.github+json" } })
+        .then((response) => {
+          if (!response.ok) throw new Error("Não foi possível carregar as versões");
+          return response.json();
+        })
+        .then((releases) => {
+          const cards = (Array.isArray(releases) ? releases : [])
+            .filter((release) => !release.draft)
+            .sort((a, b) => new Date(b.published_at || b.created_at) - new Date(a.published_at || a.created_at))
+            .map(renderRelease)
+            .filter(Boolean);
+
+          container.replaceChildren();
+          if (!cards.length) {
+            const empty = document.createElement("div");
+            empty.className = "status";
+            empty.textContent = "Nenhuma versão com instalador está disponível no momento.";
+            container.append(empty);
+          } else {
+            container.append(...cards);
+          }
+          container.setAttribute("aria-busy", "false");
+        })
+        .catch(() => {
+          const status = document.getElementById("status");
+          status.textContent = "Não foi possível carregar as versões agora. Tente novamente em instantes.";
+          container.setAttribute("aria-busy", "false");
+        });
+    })();
+  </script>
+</body>
+</html>
