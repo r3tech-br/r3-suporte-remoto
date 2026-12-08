@@ -1596,9 +1596,12 @@ fn get_install_info_with_subkey(subkey: String) -> (String, String, String, Stri
         path = get_default_install_path();
     }
     path = path.trim_end_matches('\\').to_owned();
+    let display_name = hbb_common::brand::app_name()
+        .map(str::to_owned)
+        .unwrap_or_else(crate::get_app_name);
     let start_menu = format!(
         "%ProgramData%\\Microsoft\\Windows\\Start Menu\\Programs\\{}",
-        crate::get_app_name()
+        display_name
     );
     let exe = format!("{}\\{}.exe", path, crate::get_app_name());
     (subkey, path, start_menu, exe)
@@ -1725,6 +1728,9 @@ fn owns_install_dir(path: &str) -> bool {
 
 fn installed_file_names() -> Vec<String> {
     let app_name = crate::get_app_name();
+    let display_name = hbb_common::brand::app_name()
+        .map(str::to_owned)
+        .unwrap_or_else(crate::get_app_name);
     vec![
         format!("{}.exe", app_name),
         "PrivacyMode.dll".to_owned(),
@@ -1735,6 +1741,9 @@ fn installed_file_names() -> Vec<String> {
         format!("{}.lnk", app_name),
         format!("Uninstall {}.lnk", app_name),
         format!("{} Tray.lnk", app_name),
+        format!("{}.lnk", display_name),
+        format!("Uninstall {}.lnk", display_name),
+        format!("{} Tray.lnk", display_name),
     ]
 }
 
@@ -2538,6 +2547,9 @@ pub fn install_me(options: &str, path: String, silent: bool, _debug: bool, no_st
         exe = exe.replace(&_path, &path);
     }
     let app_name = crate::get_app_name();
+    let display_name = hbb_common::brand::app_name()
+        .map(str::to_owned)
+        .unwrap_or_else(crate::get_app_name);
     install_log(&format!(
         "install_me start: options={:?} path={:?} silent={} no_startup={} src_exe={:?}",
         options,
@@ -2708,9 +2720,9 @@ pub fn install_me(options: &str, path: String, silent: bool, _debug: bool, no_st
     }
 
     let work_dir = PathBuf::from(&path);
-    let main_lnk = work_dir.join(format!("{}.lnk", app_name));
-    let uninstall_lnk = work_dir.join(format!("Uninstall {}.lnk", app_name));
-    let tray_lnk = work_dir.join(format!("{} Tray.lnk", app_name));
+    let main_lnk = work_dir.join(format!("{}.lnk", display_name));
+    let uninstall_lnk = work_dir.join(format!("Uninstall {}.lnk", display_name));
+    let tray_lnk = work_dir.join(format!("{} Tray.lnk", display_name));
     let shortcuts = create_lnk_via_cscript(&work_dir, "shortcut_main", &main_lnk, &exe, "", "")
         .and_then(|_| {
             create_lnk_via_cscript(
@@ -2774,7 +2786,7 @@ pub fn install_me(options: &str, path: String, silent: bool, _debug: bool, no_st
             &tray_lnk,
             &PathBuf::from(expand_env_vars(&format!(
                 "%PROGRAMDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\{} Tray.lnk",
-                app_name
+                display_name
             ))),
         );
     }
@@ -2783,7 +2795,7 @@ pub fn install_me(options: &str, path: String, silent: bool, _debug: bool, no_st
             &main_lnk,
             &PathBuf::from(expand_env_vars(&format!(
                 "%PUBLIC%\\Desktop\\{}.lnk",
-                app_name
+                display_name
             ))),
         );
     }
@@ -2792,7 +2804,7 @@ pub fn install_me(options: &str, path: String, silent: bool, _debug: bool, no_st
         let _ = fs::create_dir_all(&sm);
         copy_if_exists(
             &main_lnk,
-            &PathBuf::from(format!("{}\\{}.lnk", sm, app_name)),
+            &PathBuf::from(format!("{}\\{}.lnk", sm, display_name)),
         );
     }
     update_site_switch_shortcuts(&work_dir, &expand_env_vars(&start_menu), &exe);
