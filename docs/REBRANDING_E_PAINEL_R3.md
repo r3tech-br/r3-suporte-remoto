@@ -34,11 +34,19 @@ Limitação conhecida: instalações que já tinham uma pasta registrada como `C
 
 ## Painel próprio da R3
 
-O item **Painel** deve abrir um endereço R3 e apresentar o nome e a identidade R3. O produto esperado deve oferecer as funções do painel HopToDesk que forem adotadas pela R3, incluindo gestão de dispositivos, equipes e acesso remoto, organização de clientes/grupos, chamados de suporte e relatórios.
+O item **Painel** deve abrir um endereço R3 e apresentar a identidade R3. O painel precisa reproduzir as funções que a R3 decidir oferecer, com o mesmo fluxo de vínculo do cliente. A documentação pública atual lista estas áreas:
 
-Esse painel web é um sistema separado do aplicativo cliente. O repositório do cliente contém a integração do dispositivo, mas não fornece automaticamente a aplicação web, autenticação, banco de dados e serviços necessários para reproduzir o painel. Antes de trocar o destino do link, desenvolver ou identificar esses componentes R3, configurar o endpoint de integração no cliente e validar o fluxo de vinculação de dispositivo, login, permissões, listagem e conexão. Não deixar o link apontando para o dashboard HopToDesk depois que o endpoint R3 estiver pronto.
+- dispositivos, grupos/clientes, convites, status em tempo real e acesso não supervisionado;
+- equipes, convites de técnicos, papéis/permissões, autenticação em dois fatores e SSO;
+- saúde dos dispositivos, alertas, notificações e histórico;
+- chamados, anexos, conversas, atribuição, SLA e satisfação;
+- sessões, gravações, relatórios de dispositivos e equipe, trilha de auditoria e exportação;
+- implantação, políticas de acesso, automações, integrações com ITSM/webhooks e API;
+- assistente de IA e servidor MCP, caso a R3 queira oferecer esses recursos.
 
-Referência pública de funcionalidades: [documentação do HopToDesk Dashboard](https://www.hoptodesk.com/docs) e [página do produto](https://www.hoptodesk.com/dashboard). A lista definitiva de funções R3 deve ser validada com o fluxo operacional da empresa.
+Referências oficiais: [documentação do painel](https://www.hoptodesk.com/docs) e [página do produto](https://www.hoptodesk.com/dashboard).
+
+O painel não está neste repositório. O código disponível é o cliente e a integração de dispositivos; não inclui aplicação web, autenticação, banco de dados, permissões ou serviços do painel. Para entregar as mesmas funções, será necessário criar um serviço web R3 e implementar os fluxos cliente-servidor compatíveis. A PR #7 atualiza a identidade do cliente, mas mantém o destino atual do link **Painel** até o servidor R3 estar disponível.
 
 ## Integração encontrada no cliente
 
