@@ -142,9 +142,11 @@ class _PeersViewState extends State<_PeersView>
 			  child: Column(
 				mainAxisAlignment: MainAxisAlignment.center,
 				children: [
-				  SvgPicture.asset( //hophere
-					'assets/featured.svg', // Provide the path to your SVG file
-					height: 100, // Use height instead of size
+				  Image.asset(
+					'assets/r3-logo-512.png',
+					height: 100,
+					width: 100,
+					fit: BoxFit.contain,
 				  ).paddingOnly(bottom: 10),
 				  Text(
 					translate(

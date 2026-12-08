@@ -1488,7 +1488,10 @@ fn get_default_install_path() -> String {
             pf = tmp;
         }
     }
-    format!("{}\\{}", pf, crate::get_app_name())
+    let app_name = hbb_common::brand::app_name()
+        .map(str::to_owned)
+        .unwrap_or_else(crate::get_app_name);
+    format!("{}\\{}", pf, app_name)
 }
 
 pub fn check_update_broker_process() -> ResultType<()> {
@@ -1593,9 +1596,12 @@ fn get_install_info_with_subkey(subkey: String) -> (String, String, String, Stri
         path = get_default_install_path();
     }
     path = path.trim_end_matches('\\').to_owned();
+    let display_name = hbb_common::brand::app_name()
+        .map(str::to_owned)
+        .unwrap_or_else(crate::get_app_name);
     let start_menu = format!(
         "%ProgramData%\\Microsoft\\Windows\\Start Menu\\Programs\\{}",
-        crate::get_app_name()
+        display_name
     );
     let exe = format!("{}\\{}.exe", path, crate::get_app_name());
     (subkey, path, start_menu, exe)
@@ -1713,13 +1719,18 @@ fn owns_install_dir(path: &str) -> bool {
     Path::new(path.trim_end_matches('\\'))
         .file_name()
         .map_or(false, |name| {
-            name.to_string_lossy()
-                .eq_ignore_ascii_case(&crate::get_app_name())
+            let name = name.to_string_lossy();
+            name.eq_ignore_ascii_case(&crate::get_app_name())
+                || hbb_common::brand::app_name()
+                    .map_or(false, |brand_name| name.eq_ignore_ascii_case(brand_name))
         })
 }
 
 fn installed_file_names() -> Vec<String> {
     let app_name = crate::get_app_name();
+    let display_name = hbb_common::brand::app_name()
+        .map(str::to_owned)
+        .unwrap_or_else(crate::get_app_name);
     vec![
         format!("{}.exe", app_name),
         "PrivacyMode.dll".to_owned(),
@@ -1730,6 +1741,9 @@ fn installed_file_names() -> Vec<String> {
         format!("{}.lnk", app_name),
         format!("Uninstall {}.lnk", app_name),
         format!("{} Tray.lnk", app_name),
+        format!("{}.lnk", display_name),
+        format!("Uninstall {}.lnk", display_name),
+        format!("{} Tray.lnk", display_name),
     ]
 }
 
@@ -1907,11 +1921,12 @@ fn write_uninstall_reg(
     let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
     let (key, _) = hklm.create_subkey(&subkey_to_path(subkey))?;
     key.set_value("DisplayIcon", &exe.to_string())?;
-    key.set_value("DisplayName", &app_name.to_string())?;
+    let display_name = hbb_common::brand::app_name().unwrap_or(app_name);
+    key.set_value("DisplayName", &display_name.to_string())?;
     key.set_value("DisplayVersion", &version.to_string())?;
     key.set_value("Version", &version.to_string())?;
     key.set_value("InstallLocation", &install_path.to_string())?;
-    key.set_value("Publisher", &app_name.to_string())?;
+    key.set_value("Publisher", &"R3 Tech".to_string())?;
     key.set_value("VersionMajor", &version_major)?;
     key.set_value("VersionMinor", &version_minor)?;
     key.set_value("VersionBuild", &version_build)?;
@@ -2532,6 +2547,9 @@ pub fn install_me(options: &str, path: String, silent: bool, _debug: bool, no_st
         exe = exe.replace(&_path, &path);
     }
     let app_name = crate::get_app_name();
+    let display_name = hbb_common::brand::app_name()
+        .map(str::to_owned)
+        .unwrap_or_else(crate::get_app_name);
     install_log(&format!(
         "install_me start: options={:?} path={:?} silent={} no_startup={} src_exe={:?}",
         options,
@@ -2702,9 +2720,9 @@ pub fn install_me(options: &str, path: String, silent: bool, _debug: bool, no_st
     }
 
     let work_dir = PathBuf::from(&path);
-    let main_lnk = work_dir.join(format!("{}.lnk", app_name));
-    let uninstall_lnk = work_dir.join(format!("Uninstall {}.lnk", app_name));
-    let tray_lnk = work_dir.join(format!("{} Tray.lnk", app_name));
+    let main_lnk = work_dir.join(format!("{}.lnk", display_name));
+    let uninstall_lnk = work_dir.join(format!("Uninstall {}.lnk", display_name));
+    let tray_lnk = work_dir.join(format!("{} Tray.lnk", display_name));
     let shortcuts = create_lnk_via_cscript(&work_dir, "shortcut_main", &main_lnk, &exe, "", "")
         .and_then(|_| {
             create_lnk_via_cscript(
@@ -2768,7 +2786,7 @@ pub fn install_me(options: &str, path: String, silent: bool, _debug: bool, no_st
             &tray_lnk,
             &PathBuf::from(expand_env_vars(&format!(
                 "%PROGRAMDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\{} Tray.lnk",
-                app_name
+                display_name
             ))),
         );
     }
@@ -2777,7 +2795,7 @@ pub fn install_me(options: &str, path: String, silent: bool, _debug: bool, no_st
             &main_lnk,
             &PathBuf::from(expand_env_vars(&format!(
                 "%PUBLIC%\\Desktop\\{}.lnk",
-                app_name
+                display_name
             ))),
         );
     }
@@ -2786,7 +2804,7 @@ pub fn install_me(options: &str, path: String, silent: bool, _debug: bool, no_st
         let _ = fs::create_dir_all(&sm);
         copy_if_exists(
             &main_lnk,
-            &PathBuf::from(format!("{}\\{}.lnk", sm, app_name)),
+            &PathBuf::from(format!("{}\\{}.lnk", sm, display_name)),
         );
     }
     update_site_switch_shortcuts(&work_dir, &expand_env_vars(&start_menu), &exe);
@@ -2862,6 +2880,9 @@ fn get_uninstall(kill_self: bool) -> String {
     }
     let (subkey, path, start_menu, _) = get_install_info();
     let app_name = crate::get_app_name();
+    let display_name = hbb_common::brand::app_name()
+        .map(str::to_owned)
+        .unwrap_or_else(crate::get_app_name);
     let broker_exe = rbexe();
     format!(
         "
@@ -2872,8 +2893,11 @@ fn get_uninstall(kill_self: bool) -> String {
 	schtasks /delete /tn PrivacyHelper /f
     {remove_install_dir}
     if exist \"{start_menu}\" rd /s /q \"{start_menu}\"
+    if exist \"%PROGRAMDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\HopToDesk\" rd /s /q \"%PROGRAMDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\HopToDesk\"
     if exist \"%PUBLIC%\\Desktop\\{app_name}.lnk\" del /f /q \"%PUBLIC%\\Desktop\\{app_name}.lnk\"
+    if exist \"%PUBLIC%\\Desktop\\{display_name}.lnk\" del /f /q \"%PUBLIC%\\Desktop\\{display_name}.lnk\"
     if exist \"%PROGRAMDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\{app_name} Tray.lnk\" del /f /q \"%PROGRAMDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\{app_name} Tray.lnk\"
+    if exist \"%PROGRAMDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\{display_name} Tray.lnk\" del /f /q \"%PROGRAMDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\{display_name} Tray.lnk\"
     if exist \"C:\\Windows\\ServiceProfiles\\LocalService\\AppData\\Roaming\\{app_name}\" rd /s /q \"C:\\Windows\\ServiceProfiles\\LocalService\\AppData\\Roaming\\{app_name}\"
     if exist \"%PROGRAMDATA%\\{app_name}\" rd /s /q \"%PROGRAMDATA%\\{app_name}\"
     if exist \"%TEMP%\\PrivacyMode.dll\" del /f /q \"%TEMP%\\PrivacyMode.dll\"
@@ -2885,6 +2909,7 @@ fn get_uninstall(kill_self: bool) -> String {
         remove_top_menu=crate::send_file::top_menu_remove_cmds(),
         subkey=subkey,
         app_name = app_name,
+        display_name = display_name,
         broker_exe = broker_exe,
         remove_install_dir = remove_install_dir_cmds(&path),
         start_menu = start_menu,

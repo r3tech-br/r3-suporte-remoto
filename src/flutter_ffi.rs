@@ -1031,11 +1031,13 @@ pub fn main_get_socks() -> Vec<String> {
 }
 
 pub fn main_get_app_name() -> String {
-    get_app_name()
+    hbb_common::brand::app_name()
+        .map(str::to_owned)
+        .unwrap_or_else(get_app_name)
 }
 
 pub fn main_get_app_name_sync() -> SyncReturn<String> {
-    SyncReturn(get_app_name())
+    SyncReturn(main_get_app_name())
 }
 
 pub fn main_uri_prefix_sync() -> SyncReturn<String> {
@@ -2149,7 +2151,7 @@ pub fn is_outgoing_only() -> SyncReturn<bool> {
 }
 
 pub fn is_custom_client() -> SyncReturn<bool> {
-    SyncReturn(get_app_name() != "HopToDesk")
+    SyncReturn(hbb_common::brand::app_name().unwrap_or("HopToDesk") != "HopToDesk")
 }
 
 pub fn is_disable_settings() -> SyncReturn<bool> {
