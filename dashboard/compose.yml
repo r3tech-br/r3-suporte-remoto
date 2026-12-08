@@ -1,0 +1,51 @@
+services:
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: r3-suporte-remoto-dashboard
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      PORT: "3000"
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: r3_dashboard
+      PGUSER: r3_dashboard
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      NODE_ENV: production
+      TRUST_PROXY_HOPS: "1"
+    ports:
+      - "127.0.0.1:3098:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - r3-dashboard-private
+
+  db:
+    image: postgres:16-alpine
+    container_name: r3-suporte-remoto-dashboard-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: r3_dashboard
+      POSTGRES_USER: r3_dashboard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - r3_dashboard_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U r3_dashboard -d r3_dashboard"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - r3-dashboard-private
+
+networks:
+  r3-dashboard-private:
+    name: r3-suporte-remoto-dashboard-private
+
+volumes:
+  r3_dashboard_pgdata:
+    name: r3-suporte-remoto-dashboard-pgdata

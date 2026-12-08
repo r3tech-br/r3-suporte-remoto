@@ -3504,6 +3504,7 @@ pub fn submit_ticket(
     let dashboard_user_id = get_dashboard_user_id();
     let device_name = crate::common::display_hostname();
     let user_name = crate::username();
+    let device_key = get_device_key();
 
     let client = reqwest::blocking::Client::builder()
         .timeout(std::time::Duration::from_secs(30))
@@ -3514,6 +3515,7 @@ pub fn submit_ticket(
         .form(&[
             ("device_id", device_id.as_str()),
             ("dashboard_user_id", dashboard_user_id.as_str()),
+            ("device_key", device_key.as_str()),
             ("device_name", device_name.as_str()),
             ("user_name", user_name.as_str()),
             ("user_email", email),

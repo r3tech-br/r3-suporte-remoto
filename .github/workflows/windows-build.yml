@@ -19,6 +19,8 @@ jobs:
   windows-x64:
     runs-on: windows-2022
     timeout-minutes: 90
+    env:
+      RUSTFLAGS: -C target-feature=+crt-static
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -76,6 +78,32 @@ jobs:
           $exe = Get-Item dist/R3-Suporte-Remoto-Windows-x64.exe
           $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $($exe.Name)" | Out-File dist/SHA256SUMS.txt -Encoding ascii
+
+      - name: Verify Visual C++ runtime is static
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vsPath = & $vswhere -latest -products * -property installationPath
+          if (-not $vsPath) { throw 'Visual Studio installation not found' }
+          $dumpbinItem = Get-ChildItem (Join-Path $vsPath 'VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe') -ErrorAction SilentlyContinue |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1
+          if (-not $dumpbinItem) { throw 'dumpbin.exe not found in Visual Studio' }
+          $dumpbin = $dumpbinItem.FullName
+          $executables = @(
+            'dist\R3-Suporte-Remoto-Windows-x64.exe',
+            'target\privacyhelper\release\privacyhelper.exe'
+          )
+          foreach ($path in $executables) {
+            if (-not (Test-Path $path)) { throw "Expected executable not found: $path" }
+            Write-Host "Checking imports: $path"
+            $imports = & $dumpbin /DEPENDENTS (Resolve-Path $path).Path
+            if ($LASTEXITCODE -ne 0) { throw "Could not inspect dependencies for $path" }
+            $imports
+            if (($imports -join "`n") -match '(?i)\b(VCRUNTIME140(?:_1)?|MSVCP140(?:_\d+)?)\.dll\b') {
+              throw "Visual C++ runtime is still a dynamic dependency of $path"
+            }
+          }
 
       - name: Upload build candidate
         uses: actions/upload-artifact@v4
