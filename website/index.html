@@ -130,14 +130,14 @@
           const windowsAsset = assets.find((asset) => /\.exe$/i.test(asset.name));
           if (!windowsAsset) throw new Error("Instalador Windows não encontrado");
           const changes = String(release.body || "")
-            .split(/\\r?\\n/)
+            .split(/\r?\n/)
             .map((line) => line.trim())
-            .filter((line) => /^[-*]\\s+/.test(line))
+            .filter((line) => /^[-*]\s+/.test(line))
             .map((line) => line
-              .replace(/^[-*]\\s+/, "")
-              .replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g, "$1")
-              .replace(/\\s+by\\s+@?[\\w-]+\\s+in\\s+(?:#\\d+|https?:\\/\\/\\S+)\\.?$/i, "")
-              .replace(/^#\\d+\\s*/, "")
+              .replace(/^[-*]\s+/, "")
+              .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+              .replace(/\s+by\s+@?[\w-]+\s+in\s+(?:#\d+|https?:\/\/\S+)\.?$/i, "")
+              .replace(/^#\d+\s*/, "")
               .trim())
             .filter(Boolean);
           for (const change of changes) {
