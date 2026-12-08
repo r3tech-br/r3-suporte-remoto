@@ -49,6 +49,10 @@
     .download-button[aria-disabled="true"] { cursor: not-allowed; opacity: .62; box-shadow: none; }
     .download-meta { min-height: 24px; color: #c8d6e8; text-align: center; font-size: .84rem; }
     .release-link { display: inline-block; margin-top: 8px; color: #a9d2ff; font-size: .9rem; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .update-card { margin: 0 auto 48px; padding: 24px 28px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(155deg, rgba(16, 48, 84, .78), rgba(8, 28, 53, .82)); }
+    .update-card h2 { margin: 10px 0 12px; font-size: 1.25rem; }
+    .update-card ul { margin: 0; padding-left: 22px; color: var(--muted); line-height: 1.65; }
+    .update-card li + li { margin-top: 6px; }
     .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 27px 0 58px; border-top: 1px solid var(--line); }
     .step { display: flex; gap: 14px; }
     .step-number { display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center; border: 1px solid rgba(88, 169, 255, .4); border-radius: 10px; color: #a9d2ff; font-weight: 700; }
@@ -93,6 +97,12 @@
     </section>
   </main>
 
+  <section id="latest-update" class="shell update-card" aria-labelledby="update-title" hidden>
+    <div class="eyebrow">Atualização recente</div>
+    <h2 id="update-title">O que mudou nesta versão</h2>
+    <ul id="release-notes"></ul>
+  </section>
+
   <section class="shell steps" aria-label="Como usar">
     <div class="step"><span class="step-number">1</span><div><strong>Baixe o aplicativo</strong><p>Use o botão desta página quando a primeira versão estiver disponível.</p></div></div>
     <div class="step"><span class="step-number">2</span><div><strong>Abra com orientação</strong><p>Inicie o aplicativo durante o atendimento combinado com a R3 Tech.</p></div></div>
@@ -108,6 +118,8 @@
       const button = document.getElementById("download-button");
       const meta = document.getElementById("download-meta");
       const releaseLink = document.getElementById("release-link");
+      const updateCard = document.getElementById("latest-update");
+      const releaseNotes = document.getElementById("release-notes");
       fetch(api, { headers: { Accept: "application/vnd.github+json" } })
         .then((response) => {
           if (!response.ok) throw new Error("Nenhuma versão publicada");
@@ -117,6 +129,23 @@
           const assets = Array.isArray(release.assets) ? release.assets : [];
           const windowsAsset = assets.find((asset) => /\.exe$/i.test(asset.name));
           if (!windowsAsset) throw new Error("Instalador Windows não encontrado");
+          const changes = String(release.body || "")
+            .split(/\r?\n/)
+            .map((line) => line.trim())
+            .filter((line) => /^[-*]\s+/.test(line))
+            .map((line) => line
+              .replace(/^[-*]\s+/, "")
+              .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+              .replace(/\s+by\s+@?[\w-]+\s+in\s+(?:#\d+|https?:\/\/\S+)\.?$/i, "")
+              .replace(/^#\d+\s*/, "")
+              .trim())
+            .filter(Boolean);
+          for (const change of changes) {
+            const item = document.createElement("li");
+            item.textContent = change;
+            releaseNotes.append(item);
+          }
+          updateCard.hidden = changes.length === 0;
           button.href = windowsAsset.browser_download_url;
           button.textContent = "Baixar R3 Suporte Remoto";
           button.removeAttribute("aria-disabled");

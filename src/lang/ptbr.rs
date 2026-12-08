@@ -24,6 +24,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Enable Service", "Habilitar Serviço"),
         ("Start Service", "Iniciar Serviço"),
         ("Service is running", "Serviço está em execução"),
+        ("R3 Service is running", "R3 Serviço Suporte Remoto está em execução"),
         ("Service is not running", "Serviço não está em execução"),
         ("not_ready_status", "Não está pronto. Por favor verifique sua conexão"),
         ("not_ready_status_short", "Não está pronto"),

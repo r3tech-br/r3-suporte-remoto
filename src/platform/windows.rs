@@ -1620,7 +1620,7 @@ fn get_after_install(exe: &str) -> String {
     reg add HKEY_CLASSES_ROOT\\{ext}\\shell\\open /f
     reg add HKEY_CLASSES_ROOT\\{ext}\\shell\\open\\command /f
 	reg add HKEY_CLASSES_ROOT\\{ext}\\shell\\open\\command /f /ve /t REG_SZ /d \"\\\"{exe}\\\" \\\"--connect\\\" \\\"%%1\\\"\"
-    sc create \"{app_name}\" binpath= \"\\\"{exe}\\\" --service\" start= auto DisplayName= \"{app_name} Service\"
+    sc create \"{app_name}\" binpath= \"\\\"{exe}\\\" --service\" start= auto DisplayName= \"{service_display_name}\"
 	netsh advfirewall firewall show rule name=\"{app_name} Service\" |  findstr /c:\"{app_name} Service\" > NUL 2>&1
 	IF NOT %ERRORLEVEL% EQU 0 (
 		 netsh advfirewall firewall add rule name=\"{app_name} Service\" dir=out action=allow program=\"{exe}\" enable=yes
@@ -1628,7 +1628,7 @@ fn get_after_install(exe: &str) -> String {
 	)	
     sc start \"{app_name}\"
     reg add HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System /f /v SoftwareSASGeneration /t REG_DWORD /d 1
-	", ext=ext, exe=exe, app_name=app_name)
+	", ext=ext, exe=exe, app_name=&app_name, service_display_name=get_service_display_name(&app_name))
 }
 
 fn expand_env_vars(s: &str) -> String {
@@ -2047,6 +2047,14 @@ fn stop_service_and_wait(service: &windows_service::service::Service, polls: u32
     }
 }
 
+fn get_service_display_name(app_name: &str) -> String {
+    if hbb_common::brand::app_name() == Some("R3 Suporte Remoto") {
+        "R3 Serviço Suporte Remoto".to_owned()
+    } else {
+        format!("{} Service", app_name)
+    }
+}
+
 fn create_and_start_service(
     name: &str,
     display_name: &str,
@@ -2446,7 +2454,7 @@ fn roll_back_install(
         if had_service {
             if let Err(e) = create_and_start_service(
                 app_name,
-                &format!("{} Service", app_name),
+                &get_service_display_name(&app_name),
                 &previous_exe,
                 &["--service"],
             ) {
@@ -2717,7 +2725,7 @@ pub fn install_me(options: &str, path: String, silent: bool, _debug: bool, no_st
         stop_and_delete_service(&app_name);
         let _ = create_and_start_service(
             &app_name,
-            &format!("{} Service", app_name),
+            &get_service_display_name(&app_name),
             &exe,
             &["--import-config", config_path.as_str()],
         );
@@ -2734,7 +2742,7 @@ pub fn install_me(options: &str, path: String, silent: bool, _debug: bool, no_st
         }
         match create_and_start_service(
             &app_name,
-            &format!("{} Service", app_name),
+            &get_service_display_name(&app_name),
             &exe,
             &["--service"],
         ) {
@@ -4782,12 +4790,13 @@ fn get_import_config(exe: &str) -> String {
     format!("
 sc stop \"{app_name}\"
 sc delete \"{app_name}\"
-sc create \"{app_name}\" binpath= \"\\\"{exe}\\\" --import-config \\\"{config_path}\\\"\" start= auto DisplayName= \"{app_name} Service\"
+sc create \"{app_name}\" binpath= \"\\\"{exe}\\\" --import-config \\\"{config_path}\\\"\" start= auto DisplayName= \"{service_display_name}\"
 sc start \"{app_name}\"
 sc stop \"{app_name}\"
 sc delete \"{app_name}\"
 ",
     app_name = crate::get_app_name(),
+    service_display_name = get_service_display_name(&crate::get_app_name()),
     config_path=Config::file().to_str().unwrap_or(""),
 )
 }
@@ -4808,10 +4817,11 @@ if exist \"%PROGRAMDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\{ap
             String::new()
         };
         format!("
-sc create \"{app_name}\" binpath= \"\\\"{exe}\\\" --service\" start= auto DisplayName= \"{app_name} Service\"
+sc create \"{app_name}\" binpath= \"\\\"{exe}\\\" --service\" start= auto DisplayName= \"{service_display_name}\"
 sc start \"{app_name}\"
 {protect}",
-    app_name = crate::get_app_name())
+    app_name = crate::get_app_name(),
+    service_display_name = get_service_display_name(&crate::get_app_name()))
     }
 }
 
