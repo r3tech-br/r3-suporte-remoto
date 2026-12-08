@@ -130,7 +130,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Could not inspect dependencies for PrivacyMode.dll' }
           $privacyImports
           foreach ($name in @('MSVCP140.dll', 'VCRUNTIME140.dll', 'VCRUNTIME140_1.dll')) {
-            if (($privacyImports -join "`n") -notmatch "(?i)\\b$name\\b") {
+            if (-not [regex]::IsMatch(($privacyImports -join "`n"), "(?i)\b$([regex]::Escape($name))\b")) {
               throw "PrivacyMode.dll import missing from audit: $name"
             }
           }
