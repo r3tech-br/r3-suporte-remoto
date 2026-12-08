@@ -159,7 +159,7 @@
         download.className = "download-row";
         const button = document.createElement("a");
         button.className = "download-button";
-        button.href = installer.browser_download_url;
+        button.href = `downloads/${encodeURIComponent(release.tag_name)}/${encodeURIComponent(installer.name)}`;
         button.download = installer.name;
         button.textContent = "Baixar esta versão";
         button.setAttribute("aria-label", `Baixar R3 Suporte Remoto ${release.tag_name || release.name}`);
