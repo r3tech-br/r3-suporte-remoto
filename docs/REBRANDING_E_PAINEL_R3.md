@@ -52,7 +52,7 @@ O painel não está neste repositório. O código disponível é o cliente e a i
 
 Endereço escolhido para o novo serviço: `https://painel.suporte-remoto.gestao.r3tech.app.br`.
 
-A consulta de infraestrutura em 08/12/2026 não encontrou resposta DNS para esse subdomínio nem uma entrada correspondente em `/etc/nginx/sites-enabled`. O site de downloads em `suporte-remoto.gestao.r3tech.app.br` é independente. Antes de liberar o link no aplicativo, será necessário apontar DNS, publicar o painel com HTTPS e validar os fluxos do cliente no ambiente de homologação.
+O usuário confirmou que o Registro.br já aponta `painel.suporte-remoto.gestao.r3tech.app.br` para `179.199.137.215`, o mesmo IP do site de downloads. A configuração Nginx do painel ainda não foi publicada. O painel está em revisão na PR #8; a configuração do cliente já aponta para esse domínio, portanto a nova versão do cliente não deve ser distribuída até o servidor estar implantado e homologado com TLS.
 
 O painel deve ser um serviço isolado do ERP, com API, interface web, PostgreSQL próprio e canal Socket.IO. A implantação deve ter variáveis e segredos separados; não compartilhar o banco do ERP. O servidor da R3 já executa Docker e PostgreSQL, mas a existência de infraestrutura não substitui a implementação do produto.
 
@@ -65,7 +65,7 @@ O painel deve ser um serviço isolado do ERP, com API, interface web, PostgreSQL
 5. Saúde, alertas, sessões, relatórios e auditoria.
 6. Integrações avançadas (deploy em massa, SSO, automações, MCP/IA) após revisar segurança e prioridade operacional.
 
-As etapas 2 a 4 são o primeiro corte funcional. A lista completa do produto upstream é maior; tratar as etapas avançadas separadamente evita apresentar uma tela sem o serviço real que a sustenta.
+A PR #8 implementa o primeiro corte da API e do painel: conta e sessão, perfis de usuário, convites, vínculo de dispositivo, presença Socket.IO, chamados, conversa, anexos e Easy Access temporário. Ela permanece em rascunho e ainda precisa de validação integrada com PostgreSQL, navegador, cliente Windows e Nginx/TLS. Não inclui relatórios completos, alertas, gravações, integrações avançadas ou avatar verificado; o navegador também não inicia uma sessão remota sem o serviço de rede do cliente.
 
 ## Integração encontrada no cliente
 
@@ -76,7 +76,7 @@ A versão atual do cliente abre conexão HTTP e Socket.IO com `dashboard.hoptode
 - chamados e conversa: `submitTicket`, `getMyTickets`, `getCustomerConversation`, `getAttachments`, `addCustomerReply`, `customerUploadAttachment`;
 - suporte e identidade visual: `uploadSupportLogs`, `getBranding`, `avatarMintToken`.
 
-Essa lista descreve apenas os fluxos que o cliente atual conhece. Relatórios, gerenciamento de equipes e demais funções web precisam ser especificados e implementados no servidor R3; não são fornecidos por esse repositório.
+A PR #8 implementa as ações centrais desta lista para dispositivos e chamados. `avatarMintToken` e os recursos web avançados permanecem pendentes; telas de logs e relatórios também não estão incluídas. A listagem e respostas do cliente precisam ser verificadas com o executável Windows antes de apontar um build público para o servidor R3.
 
 ## Critérios de conclusão
 
