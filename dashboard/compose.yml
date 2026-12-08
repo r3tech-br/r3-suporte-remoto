@@ -15,6 +15,7 @@ services:
       PGUSER: r3_dashboard
       PGPASSWORD: ${POSTGRES_PASSWORD}
       NODE_ENV: production
+      TRUST_PROXY_HOPS: "1"
     ports:
       - "127.0.0.1:3098:3000"
     depends_on:

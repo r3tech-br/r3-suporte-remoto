@@ -1,29 +1,48 @@
-# R3 Suporte Remoto — painel próprio
+# R3 Suporte Remoto — painel
 
-Aplicação web/API isolada para começar a substituir o serviço de painel externo. Esta primeira etapa cria o núcleo de autenticação, convites de dispositivos, cadastro/listagem de dispositivos e abertura/listagem de chamados pelo cliente.
+Aplicação web independente para administrar dispositivos vinculados ao R3 Suporte Remoto e substituir gradualmente o painel externo. O serviço e o banco usam container, rede e volume próprios. O painel não substitui os servidores de rendezvous e retransmissão usados para estabelecer sessões remotas.
 
-## Estado
+## O que esta versão implementa
 
-- Interface web R3 com login, visão geral, dispositivos, convites e chamados.
-- API de autenticação com cookie HttpOnly, senha armazenada com bcrypt e limite de tentativas de login.
-- Banco PostgreSQL próprio em container e volume separados.
-- Compatibilidade inicial com `validateInvite`, `registerDevice`, `submitTicket`, `getBranding` e `getMyTickets`.
-- As demais ações do protocolo do cliente, Socket.IO, Easy Access, mensagens/anexos de chamados, relatórios, alertas, gravação, equipes e integrações ainda precisam ser implementadas antes de substituir o painel atual.
-- O endereço de produção não deve ser ligado ao cliente R3 até completar e validar os fluxos compatíveis.
+- Login do operador com senha bcrypt, cookie HttpOnly, expiração e limite de tentativas.
+- Cadastro de usuários com perfis de administrador, técnico e consulta; ativação e desativação.
+- Geração de convites com limite de usos e expiração; convites temporários de compartilhamento.
+- Registro e listagem de dispositivos, busca, grupo, alteração de nome e status online em tempo real via Socket.IO.
+- Heartbeat do cliente e resumo de disponibilidade.
+- Chamados com prioridade, status, conversa, notas internas e anexos.
+- Respostas autenticadas do cliente usando chave individual do dispositivo.
+- Autorização Easy Access vinculada a um dispositivo, motivo e prazo de até 60 minutos.
+- Dados de contato da conta, histórico de auditoria e recebimento restrito de logs de suporte.
 
-## Executar localmente
+## Compatibilidade do cliente
+
+O servidor implementa as ações usadas por esta árvore de código para convites, registro, status em tempo real, Easy Access, dados de contato, chamados, conversas, anexos e envio de logs. O cliente foi ajustado para enviar a chave do dispositivo ao abrir um chamado. Os anexos do cliente usam o formato HTDE antes do armazenamento; a tela administrativa remove esse invólucro ao entregar o arquivo ao operador.
+
+A API mantém respostas compatíveis com o formato usado pelo cliente R3 nesta revisão. Antes de associar builds distribuídos, validar uma instalação limpa, atualização sobre a versão instalada e cada ação do painel em uma rede de homologação.
+
+## Limites desta versão
+
+Esta revisão ainda não reproduz todas as telas e funções do painel externo. Não inclui relatórios completos, regras de alerta, gravações, gerenciamento de integrações ou avatar verificado. A tela do navegador não inicia uma sessão remota sozinha; a conexão do computador continua usando o serviço de rede do cliente. Logs recebidos estão armazenados no banco, mas ainda não há uma tela de pesquisa/download desses logs.
+
+Easy Access é implementado como um token curto por dispositivo. O token precisa ser usado pelo fluxo de autorização do cliente. O recurso não deve ser divulgado como acesso permanente ou como autenticação multifator.
+
+## Executar em desenvolvimento
+
+Requisitos: Docker Compose e Node 22 para validações locais.
 
 1. Copie `.env.example` para `.env`.
-2. Defina uma senha forte em `POSTGRES_PASSWORD`, um segredo aleatório de no mínimo 32 caracteres em `SESSION_SECRET` e a senha inicial em `BOOTSTRAP_PASSWORD` (mínimo de 14 caracteres).
-3. Inicie com `docker compose -f compose.yml up --build -d`.
-4. A interface será servida em `http://127.0.0.1:3098`; o endpoint de saúde é `/healthz`.
+2. Defina `POSTGRES_PASSWORD`, `SESSION_SECRET` aleatório com pelo menos 32 caracteres e `BOOTSTRAP_PASSWORD` com pelo menos 14 caracteres.
+3. Execute `docker compose -f compose.yml up --build -d`.
+4. Abra `http://127.0.0.1:3098`; `/healthz` indica disponibilidade do serviço e banco.
 
-Não exponha o container diretamente à internet. O acesso público deve passar pelo Nginx com TLS. Antes da produção, configure backup do volume PostgreSQL, política de retenção, logs e rotação de segredos.
+O container publica a porta somente em loopback. A exposição deve ocorrer por Nginx com TLS. Configure backups do volume PostgreSQL, retenção de logs e rotação de segredos antes de produção.
 
-## Próximas etapas
+## Validação antes de produção
 
-1. Completar protocolo e estado online em tempo real pelo canal Socket.IO.
-2. Implementar conversas, respostas, anexos e permissões de chamados.
-3. Implementar Easy Access, políticas de dispositivo, grupos e equipes.
-4. Implementar relatórios, alertas, auditoria e controles de implantação.
-5. Validar o cliente R3 em ambiente isolado e, só depois, configurar o endpoint final no build R3.
+- `npm ci --omit=dev`
+- `node --check src/server.js` e `node --check public/app.js`
+- `docker compose -f compose.yml config`
+- Em homologação: login, convites, vínculo de computador, status online/offline, edição de grupo, chamados, respostas, nota interna, anexos, Easy Access e reinicialização do container.
+- Confirmar que cliente antigo e o build novo se comportam como esperado; versões antigas que não enviam chave do dispositivo não podem ser usadas para abrir chamados depois da exigência de autenticação.
+
+Nenhuma URL de produção do cliente deve ser configurada até concluir essas verificações e aprovar o deploy.
