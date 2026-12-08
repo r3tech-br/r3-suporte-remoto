@@ -2880,6 +2880,9 @@ fn get_uninstall(kill_self: bool) -> String {
     }
     let (subkey, path, start_menu, _) = get_install_info();
     let app_name = crate::get_app_name();
+    let display_name = hbb_common::brand::app_name()
+        .map(str::to_owned)
+        .unwrap_or_else(crate::get_app_name);
     let broker_exe = rbexe();
     format!(
         "
@@ -2890,8 +2893,11 @@ fn get_uninstall(kill_self: bool) -> String {
 	schtasks /delete /tn PrivacyHelper /f
     {remove_install_dir}
     if exist \"{start_menu}\" rd /s /q \"{start_menu}\"
+    if exist \"%PROGRAMDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\HopToDesk\" rd /s /q \"%PROGRAMDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\HopToDesk\"
     if exist \"%PUBLIC%\\Desktop\\{app_name}.lnk\" del /f /q \"%PUBLIC%\\Desktop\\{app_name}.lnk\"
+    if exist \"%PUBLIC%\\Desktop\\{display_name}.lnk\" del /f /q \"%PUBLIC%\\Desktop\\{display_name}.lnk\"
     if exist \"%PROGRAMDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\{app_name} Tray.lnk\" del /f /q \"%PROGRAMDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\{app_name} Tray.lnk\"
+    if exist \"%PROGRAMDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\{display_name} Tray.lnk\" del /f /q \"%PROGRAMDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\{display_name} Tray.lnk\"
     if exist \"C:\\Windows\\ServiceProfiles\\LocalService\\AppData\\Roaming\\{app_name}\" rd /s /q \"C:\\Windows\\ServiceProfiles\\LocalService\\AppData\\Roaming\\{app_name}\"
     if exist \"%PROGRAMDATA%\\{app_name}\" rd /s /q \"%PROGRAMDATA%\\{app_name}\"
     if exist \"%TEMP%\\PrivacyMode.dll\" del /f /q \"%TEMP%\\PrivacyMode.dll\"
@@ -2903,6 +2909,7 @@ fn get_uninstall(kill_self: bool) -> String {
         remove_top_menu=crate::send_file::top_menu_remove_cmds(),
         subkey=subkey,
         app_name = app_name,
+        display_name = display_name,
         broker_exe = broker_exe,
         remove_install_dir = remove_install_dir_cmds(&path),
         start_menu = start_menu,
