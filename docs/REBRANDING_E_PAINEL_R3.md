@@ -48,6 +48,25 @@ Referências oficiais: [documentação do painel](https://www.hoptodesk.com/docs
 
 O painel não está neste repositório. O código disponível é o cliente e a integração de dispositivos; não inclui aplicação web, autenticação, banco de dados, permissões ou serviços do painel. Para entregar as mesmas funções, será necessário criar um serviço web R3 e implementar os fluxos cliente-servidor compatíveis. A PR #7 atualiza a identidade do cliente, mas mantém o destino atual do link **Painel** até o servidor R3 estar disponível.
 
+## Endereço e implantação R3
+
+Endereço escolhido para o novo serviço: `https://painel.suporte-remoto.gestao.r3tech.app.br`.
+
+A consulta de infraestrutura em 08/12/2026 não encontrou resposta DNS para esse subdomínio nem uma entrada correspondente em `/etc/nginx/sites-enabled`. O site de downloads em `suporte-remoto.gestao.r3tech.app.br` é independente. Antes de liberar o link no aplicativo, será necessário apontar DNS, publicar o painel com HTTPS e validar os fluxos do cliente no ambiente de homologação.
+
+O painel deve ser um serviço isolado do ERP, com API, interface web, PostgreSQL próprio e canal Socket.IO. A implantação deve ter variáveis e segredos separados; não compartilhar o banco do ERP. O servidor da R3 já executa Docker e PostgreSQL, mas a existência de infraestrutura não substitui a implementação do produto.
+
+### Entregas por etapa
+
+1. Cadastro de conta/equipe, autenticação, papéis e convites seguros.
+2. API compatível com o cliente R3: validação de convite, vínculo e registro do dispositivo, Easy Access e atualização de estado via Socket.IO.
+3. Interface para listar, agrupar e conectar dispositivos, além de administrar usuários e permissões.
+4. Chamados, conversas e anexos pelo cliente, com atribuição e histórico.
+5. Saúde, alertas, sessões, relatórios e auditoria.
+6. Integrações avançadas (deploy em massa, SSO, automações, MCP/IA) após revisar segurança e prioridade operacional.
+
+As etapas 2 a 4 são o primeiro corte funcional. A lista completa do produto upstream é maior; tratar as etapas avançadas separadamente evita apresentar uma tela sem o serviço real que a sustenta.
+
 ## Integração encontrada no cliente
 
 A versão atual do cliente abre conexão HTTP e Socket.IO com `dashboard.hoptodesk.com`. As operações HTTP encontradas em `src/dashboard.rs` incluem:
