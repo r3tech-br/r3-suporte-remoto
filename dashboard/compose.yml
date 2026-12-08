@@ -9,7 +9,11 @@ services:
       - .env
     environment:
       PORT: "3000"
-      DATABASE_URL: postgresql://r3_dashboard:${POSTGRES_PASSWORD}@db:5432/r3_dashboard
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: r3_dashboard
+      PGUSER: r3_dashboard
+      PGPASSWORD: ${POSTGRES_PASSWORD}
       NODE_ENV: production
     ports:
       - "127.0.0.1:3098:3000"
