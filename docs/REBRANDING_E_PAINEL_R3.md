@@ -46,7 +46,7 @@ O item **Painel** deve abrir um endereço R3 e apresentar a identidade R3. O pai
 
 Referências oficiais: [documentação do painel](https://www.hoptodesk.com/docs) e [página do produto](https://www.hoptodesk.com/dashboard).
 
-O painel não está neste repositório. O código disponível é o cliente e a integração de dispositivos; não inclui aplicação web, autenticação, banco de dados, permissões ou serviços do painel. Para entregar as mesmas funções, será necessário criar um serviço web R3 e implementar os fluxos cliente-servidor compatíveis. A PR #7 atualiza a identidade do cliente, mas mantém o destino atual do link **Painel** até o servidor R3 estar disponível.
+O serviço web do painel foi criado em `dashboard/` na PR #8, com autenticação, dispositivos, presença Socket.IO, convites, chamados, conversas e anexos. A PR #7 configura o link **Painel** e os endpoints do cliente para `painel.suporte-remoto.gestao.r3tech.app.br`. Ambas continuam abertas; o painel ainda não está implantado. O cliente atualizado só deve ser distribuído depois de publicar e homologar esse servidor.
 
 ## Endereço e implantação R3
 
