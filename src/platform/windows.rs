@@ -66,7 +66,7 @@ use windows_service::{
 use winreg::{enums::*, RegKey};
 use std::env;
 #[cfg(feature = "standalone")]
-use crate::ui::{get_dllpm_bytes, get_dllph_bytes};
+use crate::ui::{get_dllpm_bytes, get_dllph_bytes, write_vc_runtime_dlls};
 
 pub const FLUTTER_RUNNER_WIN32_WINDOW_CLASS: &'static str = "FLUTTER_RUNNER_WIN32_WINDOW"; // main window, install window
 pub const EXPLORER_EXE: &'static str = "explorer.exe";
@@ -1512,6 +1512,9 @@ pub fn check_update_broker_process() -> ResultType<()> {
 	let tmp_path = std::env::temp_dir().to_string_lossy().to_string();
 	#[cfg(feature = "standalone")]
 	{
+		if let Err(e) = write_vc_runtime_dlls(&cur_dir) {
+			log::error!("privacy mode runtime staging failed: {}", e);
+		}
 		let dll_bytes = get_dllpm_bytes();
 		let dll_path = format!("{}\\PrivacyMode.dll", tmp_path);
 		if fs::metadata(&dll_path).map_or(true, |m| m.len() != dll_bytes.len() as u64) {
@@ -1735,6 +1738,9 @@ fn installed_file_names() -> Vec<String> {
         format!("{}.exe", app_name),
         "PrivacyMode.dll".to_owned(),
         "privacyhelper.exe".to_owned(),
+        "MSVCP140.dll".to_owned(),
+        "VCRUNTIME140.dll".to_owned(),
+        "VCRUNTIME140_1.dll".to_owned(),
         "send-menu.dll".to_owned(),
         "send-menu.txt".to_owned(),
         rbexe(),
@@ -2581,6 +2587,9 @@ pub fn install_me(options: &str, path: String, silent: bool, _debug: bool, no_st
     std::thread::sleep(Duration::from_millis(500));
     let _ = fs::remove_file(tmp_path.join("PrivacyMode.dll"));
     let _ = fs::remove_file(tmp_path.join("privacyhelper.exe"));
+    let _ = fs::remove_file(tmp_path.join("MSVCP140.dll"));
+    let _ = fs::remove_file(tmp_path.join("VCRUNTIME140.dll"));
+    let _ = fs::remove_file(tmp_path.join("VCRUNTIME140_1.dll"));
     let _ = fs::remove_file(tmp_path.join(&broker_exe));
     crate::send_file::stop_menu_host();
     let previous = PreviousInstall {
@@ -2640,6 +2649,9 @@ pub fn install_me(options: &str, path: String, silent: bool, _debug: bool, no_st
         }
         if let Err(e) = fs::write(&ph_dst, get_dllph_bytes()) {
             log::warn!("install write privacyhelper.exe failed: {}", e);
+        }
+        if let Err(e) = write_vc_runtime_dlls(Path::new(&path)) {
+            log::warn!("install write Visual C++ runtime DLLs failed: {}", e);
         }
     }
     #[cfg(not(feature = "standalone"))]

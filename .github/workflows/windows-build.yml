@@ -59,6 +59,27 @@ jobs:
           if ($privacyDllHash -ne '7ee26689316c665546d9df33097be53872eae03e718c3e5d6ad6e64c3c5fcbd2') { throw 'Privacy DLL does not match the hash pinned by libs/privacyhelper' }
           Copy-Item $privacyDll.FullName 'PrivacyMode.dll' -Force
 
+      - name: Stage Visual C++ runtime DLLs
+        shell: pwsh
+        run: |
+          $programFilesX86 = [Environment]::GetFolderPath('ProgramFilesX86')
+          $vswhere = Join-Path $programFilesX86 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vsPath = & $vswhere -latest -products * -property installationPath
+          if (-not $vsPath) { throw 'Visual Studio installation not found' }
+          $runtimeRoot = Join-Path $vsPath 'VC\Redist\MSVC'
+          $runtimeItem = Get-ChildItem $runtimeRoot -Filter 'vcruntime140_1.dll' -File -Recurse -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match '\\x64\\Microsoft\.VC143\.CRT\\' } |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1
+          if (-not $runtimeItem) { throw 'x64 Visual C++ redistributable DLLs were not found in Visual Studio' }
+          $runtimeDir = $runtimeItem.DirectoryName
+          foreach ($name in @('MSVCP140.dll', 'VCRUNTIME140.dll', 'VCRUNTIME140_1.dll')) {
+            $runtimeDll = Join-Path $runtimeDir $name
+            if (-not (Test-Path $runtimeDll)) { throw "Required Visual C++ runtime DLL not found: $runtimeDll" }
+            Write-Host "$name SHA256: $((Get-FileHash $runtimeDll -Algorithm SHA256).Hash.ToLowerInvariant())"
+          }
+          "R3_VC_RUNTIME_DIR=$runtimeDir" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+
       - name: Build privacy helper
         shell: pwsh
         run: |
@@ -104,6 +125,17 @@ jobs:
               throw "Visual C++ runtime is still a dynamic dependency of $path"
             }
           }
+
+          $privacyImports = & $dumpbin /DEPENDENTS (Resolve-Path 'PrivacyMode.dll').Path
+          if ($LASTEXITCODE -ne 0) { throw 'Could not inspect dependencies for PrivacyMode.dll' }
+          $privacyImports
+          foreach ($name in @('MSVCP140.dll', 'VCRUNTIME140.dll', 'VCRUNTIME140_1.dll')) {
+            if (($privacyImports -join "`n") -notmatch "(?i)\\b$name\\b") {
+              throw "PrivacyMode.dll import missing from audit: $name"
+            }
+          }
+          if (-not $env:R3_VC_RUNTIME_DIR) { throw 'Embedded runtime source directory was not configured' }
+          Write-Host "PrivacyMode.dll runtime imports are bundled from $env:R3_VC_RUNTIME_DIR"
 
       - name: Upload build candidate
         uses: actions/upload-artifact@v4

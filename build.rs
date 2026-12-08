@@ -258,7 +258,24 @@ fn gen_version() {
     .unwrap();
 }
 
+#[cfg(windows)]
+fn stage_vc_runtime() {
+    if std::env::var_os("CARGO_FEATURE_STANDALONE").is_none() { return; }
+    println!("cargo:rerun-if-env-changed=R3_VC_RUNTIME_DIR");
+    let source_dir = std::env::var_os("R3_VC_RUNTIME_DIR").expect("R3_VC_RUNTIME_DIR must point to Visual C++ runtime DLLs");
+    let out_dir = std::env::var_os("OUT_DIR").expect("OUT_DIR not set by cargo");
+    for name in ["MSVCP140.dll", "VCRUNTIME140.dll", "VCRUNTIME140_1.dll"] {
+        let source = std::path::Path::new(&source_dir).join(name);
+        assert!(source.is_file(), "Required VC runtime DLL missing: {}", source.display());
+        let destination = std::path::Path::new(&out_dir).join(name);
+        std::fs::copy(&source, &destination).unwrap_or_else(|error| panic!("Failed to stage {}: {}", source.display(), error));
+        println!("cargo:rerun-if-changed={}", source.display());
+    }
+}
+
 fn main() {
+    #[cfg(windows)]
+    stage_vc_runtime();
     send_menu_class_id();
     gen_version();
     install_android_deps();
