@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06284b">
+  <title>R3 Suporte Remoto — Painel</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main id="login-view" class="login-wrap">
+    <section class="login-card">
+      <img src="/r3-logo-512.png" alt="R3 Tech" class="login-logo">
+      <p class="eyebrow">R3 SUPORTE REMOTO</p>
+      <h1>Acessar painel</h1>
+      <p class="muted">Entre com seu usuário R3 para gerenciar dispositivos e chamados.</p>
+      <form id="login-form">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+        <label for="password">Senha</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="primary" type="submit">Entrar</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+    </section>
+  </main>
+
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand"><img src="/r3-logo-512.png" alt=""><span>R3 Suporte Remoto</span></div>
+      <nav aria-label="Navegação principal">
+        <button class="nav-item active" data-page="overview">Visão geral</button>
+        <button class="nav-item" data-page="devices">Dispositivos</button>
+        <button class="nav-item" data-page="invites">Convites</button>
+        <button class="nav-item" data-page="tickets">Chamados</button>
+      </nav>
+      <button id="logout" class="logout">Sair</button>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar">
+        <div><span class="eyebrow">PAINEL R3</span><h1 id="page-title">Visão geral</h1></div>
+        <span id="user-name" class="user-chip"></span>
+      </header>
+
+      <section id="overview-page" class="page">
+        <div class="stats">
+          <article class="stat-card"><span>Dispositivos</span><strong id="device-count">—</strong></article>
+          <article class="stat-card"><span>Online</span><strong id="online-count">—</strong></article>
+          <article class="stat-card"><span>Chamados abertos</span><strong id="ticket-count">—</strong></article>
+        </div>
+        <article class="panel-card"><h2>Atividade recente</h2><p class="muted">Os dispositivos e chamados vinculados aparecerão aqui.</p></article>
+      </section>
+
+      <section id="devices-page" class="page hidden">
+        <article class="panel-card">
+          <div class="section-head"><div><h2>Dispositivos</h2><p class="muted">Equipamentos registrados na conta R3.</p></div><input id="device-search" type="search" placeholder="Buscar por nome ou ID"></div>
+          <div class="table-wrap"><table><thead><tr><th>Dispositivo</th><th>ID</th><th>Sistema</th><th>Grupo</th><th>Status</th><th>Último contato</th></tr></thead><tbody id="devices-table"></tbody></table></div>
+          <p id="devices-empty" class="empty hidden">Nenhum dispositivo vinculado ainda.</p>
+        </article>
+      </section>
+
+      <section id="invites-page" class="page hidden">
+        <article class="panel-card">
+          <div class="section-head"><div><h2>Convites de dispositivo</h2><p class="muted">Gere códigos para vincular computadores ao painel.</p></div></div>
+          <form id="invite-form" class="inline-form">
+            <label>Usos <input name="max_uses" type="number" min="1" max="100" value="1"></label>
+            <label>Expira em (dias) <input name="expires_in_days" type="number" min="1" max="90" value="7"></label>
+            <button class="primary" type="submit">Gerar convite</button>
+          </form>
+          <div id="new-invite" class="invite-result hidden"></div>
+          <div class="table-wrap"><table><thead><tr><th>Criado em</th><th>Tipo</th><th>Usos</th><th>Expira</th></tr></thead><tbody id="invites-table"></tbody></table></div>
+        </article>
+      </section>
+
+      <section id="tickets-page" class="page hidden">
+        <article class="panel-card">
+          <div class="section-head"><div><h2>Chamados</h2><p class="muted">Solicitações abertas pelos clientes.</p></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Número</th><th>Assunto</th><th>Cliente</th><th>Prioridade</th><th>Status</th><th>Data</th></tr></thead><tbody id="tickets-table"></tbody></table></div>
+          <p id="tickets-empty" class="empty hidden">Nenhum chamado recebido ainda.</p>
+        </article>
+      </section>
+    </section>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
